@@ -44,11 +44,13 @@ export interface RapidSnapshot {
  * could then "fix" the part it never saw. When the chapter is too big for one
  * request, unchecked notes at the end of the chapter are left out first.
  * `omitted` says what was left out and why (issue #859), one ref per note, so
- * the panel can tell the user.
+ * the panel can tell the user. `openId` is the note open on the screen: it is
+ * marked `open` and kept first, so "this note" always reaches the model (#950).
  */
 export function buildRapidNotes(
   rows: readonly RapidAssistantRow[],
   checked: ReadonlySet<string>,
+  openId: string | null = null,
 ): { notes: AssistantNote[]; versions: Map<string, number>; states: Map<string, string | null>; omitted: RapidOmitted } {
   const refOf = (r: RapidAssistantRow) => (r.verse === 0 ? `${r.chapter}:intro` : `${r.chapter}:${r.verse}`);
   const tooLongRefs = rows.filter((r) => (r.note ?? "").length > MAX_NOTE_CHARS).map(refOf);
@@ -61,6 +63,7 @@ export function buildRapidNotes(
       note: r.note ?? "",
       state: r.translation_state ?? null,
       checked: checked.has(r.id),
+      ...(r.id === openId ? { open: true as const } : {}),
     }));
   const keep = new Set<string>();
   let size = 2;
@@ -71,8 +74,9 @@ export function buildRapidNotes(
     keep.add(n.id);
     return true;
   };
-  for (const n of all) if (n.checked) fits(n);
-  for (const n of all) if (!n.checked) fits(n);
+  for (const n of all) if (n.open) fits(n);
+  for (const n of all) if (n.checked && !n.open) fits(n);
+  for (const n of all) if (!n.checked && !n.open) fits(n);
   const notes = all.filter((n) => keep.has(n.id));
   // Not a tail slice: a later, smaller note can still fit after a bigger one did not.
   const tooManyRefs = all.filter((n) => !keep.has(n.id)).map((n) => n.ref);

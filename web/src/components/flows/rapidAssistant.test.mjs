@@ -34,6 +34,27 @@ test("buildRapidNotes: over the note cap, checked notes stay and order is kept",
   assert.deepEqual(notes.slice(0, 3).map((n) => n.id), ["n0", "n1", "n2"]);
 });
 
+// Issue #950: the open note is marked, and kept when the chapter overflows.
+test("buildRapidNotes: the open note is marked open, only it", () => {
+  const { notes } = buildRapidNotes([row("a"), row("b"), row("c")], new Set(["a"]), "b");
+  assert.deepEqual(notes.map((n) => n.open ?? null), [null, true, null]);
+  assert.equal("open" in notes[0], false);
+  assert.deepEqual(notes.map((n) => n.id), ["a", "b", "c"]);
+  const none = buildRapidNotes([row("a")], new Set());
+  assert.equal("open" in none.notes[0], false);
+});
+
+test("buildRapidNotes: over the note cap, the open note is kept ahead of checked ones", () => {
+  const rows = Array.from({ length: MAX_NOTES + 5 }, (_, i) => row("n" + i));
+  const open = "n" + (MAX_NOTES + 4);
+  const checked = new Set(rows.slice(0, MAX_NOTES).map((r) => r.id));
+  const { notes, omitted } = buildRapidNotes(rows, checked, open);
+  assert.equal(notes.length, MAX_NOTES);
+  assert.equal(notes[notes.length - 1].id, open);
+  assert.equal(notes[notes.length - 1].open, true);
+  assert.equal(omitted.tooMany, 5);
+});
+
 test("buildRapidNotes: stays under the body budget", () => {
   const rows = Array.from({ length: 100 }, (_, i) => row("n" + i, { note: "y".repeat(5000) }));
   const { notes } = buildRapidNotes(rows, new Set());

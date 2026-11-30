@@ -22,6 +22,16 @@ export interface NoteInfo {
   before: string;
 }
 
+// The note's ID beside its reference, as the Rapid check row shows it, so the
+// user can match a proposal to the note they named (#950).
+function NoteId({ id }: { id: string }) {
+  return (
+    <Box component="bdi" dir="ltr" sx={{ fontFamily: "monospace", fontWeight: 400, color: "text.secondary" }}>
+      {id}
+    </Box>
+  );
+}
+
 // The word diff is O(m·n), so it is computed only when the texts change, not
 // on every render of the panel (each keystroke in the chat box is one, #860).
 function DiffText({ before, proposed }: { before: string; proposed: string }) {
@@ -94,7 +104,7 @@ export default function ProposalCard({
         {tick(kind, id, label)}
         <Box sx={{ minWidth: 0 }}>
           <Typography variant="body2" sx={{ fontWeight: 600 }}>
-            {label}
+            {label} <NoteId id={id} />
           </Typography>
           {info && info.before.trim() && (
             <Typography variant="caption" color="text.secondary" dir="auto" component="div" sx={{ textAlign: "start" }}>
@@ -130,7 +140,7 @@ export default function ProposalCard({
                 {tick("e", e.id, label)}
                 <Box sx={{ minWidth: 0, flex: 1 }}>
                   <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                    {label}
+                    {label} <NoteId id={e.id} />
                   </Typography>
                   <DiffText before={info?.before ?? ""} proposed={e.note} />
                 </Box>

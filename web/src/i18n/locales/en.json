@@ -1884,6 +1884,7 @@
     "aiDraftsReady_other": "{{count}} AI drafts ready",
     "review": "Review",
     "rapid": {
+      "noteId": "Note ID. Type it in an assistant message to name this note.",
       "toggle": "Rapid check",
       "toggleTitle": "Switch to a compact list for checking many notes quickly with the keyboard",
       "listAria": "Notes list. Use J and K to move, Enter to edit, A to approve.",
