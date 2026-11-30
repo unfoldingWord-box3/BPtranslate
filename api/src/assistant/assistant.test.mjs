@@ -217,6 +217,18 @@ test("system prompt: IDs are visible, the open note is \"this note\", ask when u
   assert.match(p, /propose nothing and ask/);
 });
 
+test("system prompt: \"this note\" is the open note even with checked notes", () => {
+  assert.match(buildAssistantSystemPrompt("en"), /"This note" or "the current note" means that open note, even when other notes are checked/);
+});
+
+test("parseActions: an id in another letter case maps to the sent note; an ambiguous one is dropped (#950)", () => {
+  const r = parseActions(JSON.stringify({ reply: "ok", edits: [{ id: "N1", note: "Short" }], approve: ["N2"], not_needed: [] }), ctx);
+  assert.deepEqual(r.actions, { edits: [{ id: "n1", note: "Short" }], approve: ["n2"], notNeeded: [] });
+  const two = { ...ctx, notes: [{ ...ctx.notes[0], id: "ab" }, { ...ctx.notes[1], id: "AB" }] };
+  const amb = parseActions(JSON.stringify({ reply: "ok", edits: [], approve: ["aB", "AB"], not_needed: [] }), two);
+  assert.deepEqual(amb.actions.approve, ["AB"]);
+});
+
 test("withScreenContext: open is sent only on the open note", () => {
   const out = withScreenContext([{ role: "user", content: "this note" }], { ...ctx, notes: [{ ...ctx.notes[0], open: true }, ctx.notes[1]] });
   const data = JSON.parse(out[0].content.split("\n")[1]);

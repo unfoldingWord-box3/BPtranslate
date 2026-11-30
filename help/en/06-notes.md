@@ -84,7 +84,7 @@ The app skips a note, and tells you how many it skipped and why, when it has uns
 ### Ask the assistant
 The **Assistant** button, the round chat-bubble button at the end of the row of buttons under the list (beside **Save & Approve**, or beside the bulk buttons while notes are checked), opens a chat beside the list. Ask in your own words for a change to the notes, for example to use one spelling of a name in the checked notes. It sees the notes of the chapter you have open, and which ones you checked. Ask about the checked notes to keep the answer small.
 
-To point at one note, use its ID: the short code after the reference on each row, such as **1:3 x7k2**. A verse can have several notes, so "shorten note x7k2" reaches only that note where "shorten the note in 1:3" may not. "This note" means the checked notes, or the open note when none are checked. When the assistant cannot tell which note you mean, it asks instead of proposing a change.
+To point at one note, use its ID: the short code after the reference on each row, such as **1:3 x7k2**. A verse can have several notes, so "shorten note x7k2" reaches only that note where "shorten the note in 1:3" may not. "This note" means the open note, even when other notes are checked; "the checked notes" means the ones you checked. When the assistant cannot tell which note you mean, it asks instead of proposing a change.
 
 Nothing changes until you press **Apply**:
 - The assistant answers, and may add a list of proposed changes. Each edit is shown as the note with the changed words marked. Words it would remove are struck through and words it would add are highlighted.
