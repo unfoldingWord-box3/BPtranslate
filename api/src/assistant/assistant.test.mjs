@@ -206,6 +206,36 @@ test("system prompt is request-independent; screen data goes in the last user tu
   assert.ok(out[2].content.includes('"id":"n1"') && out[2].content.endsWith("\n\nc"));
 });
 
+// Issue #950: the user sees note IDs and has one note open; the model must be
+// told both, so "this note" or "x7k2" reaches one note, not the whole verse.
+test("system prompt: IDs are visible, the open note is \"this note\", ask when unsure", () => {
+  const p = buildAssistantSystemPrompt("en");
+  assert.ok(!p.includes("never by their id"));
+  assert.match(p, /user sees each note's ID/);
+  assert.match(p, /open: true/);
+  assert.match(p, /Never propose the same change to several notes/);
+  assert.match(p, /propose nothing and ask/);
+});
+
+test("system prompt: \"this note\" is the open note even with checked notes", () => {
+  assert.match(buildAssistantSystemPrompt("en"), /"This note" or "the current note" means that open note, even when other notes are checked/);
+});
+
+test("parseActions: an id in another letter case maps to the sent note; an ambiguous one is dropped (#950)", () => {
+  const r = parseActions(JSON.stringify({ reply: "ok", edits: [{ id: "N1", note: "Short" }], approve: ["N2"], not_needed: [] }), ctx);
+  assert.deepEqual(r.actions, { edits: [{ id: "n1", note: "Short" }], approve: ["n2"], notNeeded: [] });
+  const two = { ...ctx, notes: [{ ...ctx.notes[0], id: "ab" }, { ...ctx.notes[1], id: "AB" }] };
+  const amb = parseActions(JSON.stringify({ reply: "ok", edits: [], approve: ["aB", "AB"], not_needed: [] }), two);
+  assert.deepEqual(amb.actions.approve, ["AB"]);
+});
+
+test("withScreenContext: open is sent only on the open note", () => {
+  const out = withScreenContext([{ role: "user", content: "this note" }], { ...ctx, notes: [{ ...ctx.notes[0], open: true }, ctx.notes[1]] });
+  const data = JSON.parse(out[0].content.split("\n")[1]);
+  assert.equal(data.notes[0].open, true);
+  assert.equal("open" in data.notes[1], false);
+});
+
 // ---------------------------------------------------------------------- routes
 
 test("chat: success returns sanitized actions and remainingUsd; settles the real cost", async () => {
@@ -221,6 +251,17 @@ test("chat: success returns sanitized actions and remainingUsd; settles the real
   const row = usageRow(db, "assistant_chat_usage");
   assert.deepEqual({ spent: row.spent_micros, reserved: row.reserved_micros, calls: row.calls }, { spent: 1000 + 500, reserved: 0, calls: 1 });
   assert.equal(j.remainingUsd, (7_000_000 - 1_500) / 1e6);
+});
+
+test("chat: the open note reaches the model; open: false and no open field are both accepted (#950)", async () => {
+  const { send, calls } = await setup();
+  const notes = [{ ...NOTES[0], open: false }, { ...NOTES[1], open: true }];
+  assert.equal((await send("POST", "/api/assistant/chat", { body: chat({ context: { book: "ZEC", chapter: 1, notes } }) })).status, 200);
+  const sent = JSON.stringify(calls[0]);
+  assert.ok(sent.includes('\\"id\\":\\"n2\\",\\"ref\\":\\"1:2\\"'), sent.slice(0, 400));
+  assert.equal((sent.match(/\\"open\\":true/g) ?? []).length, 1);
+  assert.ok(!sent.includes('\\"open\\":false'));
+  assert.equal((await send("POST", "/api/assistant/chat", { body: chat() })).status, 200); // a page from before #950
 });
 
 test("chat: 403 when the admin switch is off", async () => {
@@ -252,6 +293,8 @@ test("chat: bad screen, bad alternation, bad notes, oversize body -> 400", async
   await bad(chat({ context: { book: "ZEC", chapter: 1, notes: [] } }));
   await bad(chat({ context: { book: "ZEC", chapter: 1, notes: [{ ...NOTES[0], note: "x".repeat(6001) }] } }));
   await bad(chat({ context: { book: "ZEC", chapter: 1, notes: [NOTES[0], NOTES[0]] } })); // duplicate id
+  await bad(chat({ context: { book: "ZEC", chapter: 1, notes: [{ ...NOTES[0], open: "yes" }] } }));
+  await bad(chat({ context: { book: "ZEC", chapter: 1, notes: [{ ...NOTES[0], open: true }, { ...NOTES[1], open: true }] } })); // two open
   await bad(undefined, "{not json");
   await bad(undefined, JSON.stringify(chat({ lang: "x".repeat(210 * 1024) }))); // over 200 KB
   assert.equal(calls.length, 0);

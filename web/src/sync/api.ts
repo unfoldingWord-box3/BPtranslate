@@ -1428,6 +1428,8 @@ export interface AssistantNote {
   note: string;
   state: string | null;
   checked: boolean;
+  /** The note open on the screen; sent only as true, on one note at most (#950). */
+  open?: true;
 }
 export interface AssistantChatBody {
   lang: string;

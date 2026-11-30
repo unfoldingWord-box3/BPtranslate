@@ -669,6 +669,16 @@ export function NotesRapidCheck(props: NotesRapidCheckProps) {
                       <Typography component="span" sx={{ fontSize: "0.6875rem", color: "text.secondary" }}>
                         {r.refLabel}
                       </Typography>
+                      {/* The note's ID, so a chat message can name one note of a verse (#950). */}
+                      <Typography
+                        component="bdi"
+                        dir="ltr"
+                        data-rapid-note-id=""
+                        title={t("flowTranslate.rapid.noteId")}
+                        sx={{ fontSize: "0.6875rem", color: "text.secondary", fontFamily: "monospace" }}
+                      >
+                        {r.id}
+                      </Typography>
                     </Box>
                     <Typography component="span" title={r.typeSlug ?? undefined} sx={{ fontSize: "0.75rem", fontWeight: 600, lineHeight: 1.25 }}>
                       {r.typeLabel ?? "—"}
@@ -804,7 +814,7 @@ export function NotesRapidCheck(props: NotesRapidCheckProps) {
         refreshStatus={assistantStatus.refresh}
         resetKey={`${book}:${assistant.chapter}`}
         buildContext={() => {
-          const { notes, versions, states, omitted } = buildRapidNotes(assistant.rows(), new Set(selectedIds));
+          const { notes, versions, states, omitted } = buildRapidNotes(assistant.rows(), new Set(selectedIds), currentId);
           return { book, chapter: assistant.chapter, notes, snapshot: { versions, states }, omitted };
         }}
         describeId={assistant.describeId}

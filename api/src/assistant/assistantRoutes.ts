@@ -63,6 +63,9 @@ function parseNotes(raw: unknown): AssistantNote[] | string {
     if (typeof n.note !== "string" || n.note.length > MAX_NOTE_CHARS) return `${at}.note must be a string of at most ${MAX_NOTE_CHARS} characters`;
     if (!optString(n.state)) return `${at}.state must be a string or null`;
     if (typeof n.checked !== "boolean") return `${at}.checked must be a boolean`;
+    // Optional, so a page loaded before #950 still sends a valid body.
+    if (n.open !== undefined && typeof n.open !== "boolean") return `${at}.open must be a boolean`;
+    if (n.open === true && notes.some((p) => p.open)) return `${at}.open: only one note can be open`;
     notes.push({
       id: n.id,
       ref: n.ref,
@@ -71,6 +74,7 @@ function parseNotes(raw: unknown): AssistantNote[] | string {
       note: n.note,
       state: n.state === null ? null : n.state.slice(0, 64),
       checked: n.checked,
+      ...(n.open === true ? { open: true as const } : {}),
     });
   }
   return notes;
