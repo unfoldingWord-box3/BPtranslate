@@ -562,7 +562,8 @@ export function buildGeminiRequest(
 ): GeminiRequestBody {
   const generationConfig: GeminiGenerationConfig = { maxOutputTokens: MAX_OUTPUT_TOKENS };
   if (thinking && thinking !== "none") {
-    generationConfig.thinkingConfig = model.startsWith("gemini-3")
+    // 3.x and 4.x take a thinkingLevel; 2.5 takes a token budget.
+    generationConfig.thinkingConfig = /^gemini-[34]/.test(model)
       ? { thinkingLevel: effort(thinking) ?? "medium" }
       : { thinkingBudget: GEMINI_25_BUDGET[thinking] ?? 4096 };
   }
@@ -695,7 +696,9 @@ export const TRUNCATED_STOP_REASONS: Record<string, readonly string[]> = {
   claude: ["max_tokens"],
   openai: ["max_output_tokens"],
   xai: ["length"],
-  gemini: ["MAX_TOKENS"],
+  // Gemini 4 "long decode" ends a capped reply with CONTINUATION (plus a
+  // continuation token) instead of MAX_TOKENS. We don't continue, so it is a truncation.
+  gemini: ["MAX_TOKENS", "CONTINUATION"],
 };
 
 /** The level a truncated draft is retried at (see callProvider). */

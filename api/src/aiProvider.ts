@@ -35,7 +35,8 @@ export type AiProvider = (typeof AI_PROVIDERS)[number];
 export const PROVIDER_MODELS: Record<Exclude<AiProvider, "default">, readonly string[]> = {
   claude: ["claude-sonnet-5", "claude-opus-5", "claude-haiku-4-5"],
   openai: ["gpt-5.6-terra", "gpt-5.6-sol", "gpt-5.6-luna", "gpt-5.5"],
-  gemini: ["gemini-3.6-flash", "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.1-pro-preview"],
+  gemini: ["gemini-3.6-flash", "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.1-pro-preview",
+    "gemini-4-hydrogen"],
   xai: ["grok-4.5", "grok-4.3"],
 };
 
