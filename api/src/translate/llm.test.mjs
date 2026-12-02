@@ -984,7 +984,7 @@ test("gemini request body: 3.x takes thinkingLevel, 2.5 takes a token budget, 'n
     "xhigh/max collapse to high like every other provider");
   assert.deepEqual(gen({ thinking: "bogus" }).thinkingConfig, { thinkingLevel: "medium" },
     "unknown level falls back to medium like the bot");
-  assert.deepEqual(gen({ model: "gemini-4-neon", thinking: "low" }).thinkingConfig, { thinkingLevel: "low" },
+  assert.deepEqual(gen({ model: "gemini-4-hydrogen", thinking: "low" }).thinkingConfig, { thinkingLevel: "low" },
     "Gemini 4 is level-shaped like 3.x, not budget-shaped like 2.5");
 
   // 2.5 is budget-shaped and indexed by the RAW level, so xhigh keeps its own

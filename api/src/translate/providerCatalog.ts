@@ -73,11 +73,7 @@ export const PROVIDER_CATALOG: Record<CatalogProvider, ProviderConfig> = {
       // 3.7 and 3.8 Flash are $0.75 in / $3.75 out at every context length.
       "gemini-3.7-flash": { label: "Gemini 3.7 Flash", inputPer1M: 0.75, outputPer1M: 3.75 },
       "gemini-3.8-flash": { label: "Gemini 3.8 Flash", inputPer1M: 0.75, outputPer1M: 3.75 },
-      // Google's pricing page (aistudio.google.com/docs/pricing), checked
-      // 2026-12-01, the day carbon and argon went from $2/$10 to $4/$20.
-      "gemini-4-carbon": { label: "Gemini 4 Carbon", inputPer1M: 4.0, outputPer1M: 20.0 },
-      "gemini-4-argon": { label: "Gemini 4 Argon", inputPer1M: 4.0, outputPer1M: 20.0 },
-      "gemini-4-neon": { label: "Gemini 4 Neon", inputPer1M: 3.0, outputPer1M: 15.0 },
+      // Google's pricing page (aistudio.google.com/docs/pricing), checked 2026-12-01.
       "gemini-4-hydrogen": { label: "Gemini 4 Hydrogen", inputPer1M: 1.5, outputPer1M: 7.5 },
     },
   },
