@@ -330,7 +330,7 @@ test("an alias resolves to the concrete catalog id before the call", async () =>
 });
 
 test("a truncating stop reason becomes output_too_long, per provider table", () => {
-  assert.deepEqual(llm.TRUNCATED_STOP_REASONS, { claude: ["max_tokens"], openai: ["max_output_tokens"], xai: ["length"], gemini: ["MAX_TOKENS"] });
+  assert.deepEqual(llm.TRUNCATED_STOP_REASONS, { claude: ["max_tokens"], openai: ["max_output_tokens"], xai: ["length"], gemini: ["MAX_TOKENS", "CONTINUATION"] });
 });
 
 test("output_too_long with reasoning enabled retries once at LOW effort, not with thinking omitted (F1)", async () => {

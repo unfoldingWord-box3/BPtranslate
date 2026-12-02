@@ -696,7 +696,9 @@ export const TRUNCATED_STOP_REASONS: Record<string, readonly string[]> = {
   claude: ["max_tokens"],
   openai: ["max_output_tokens"],
   xai: ["length"],
-  gemini: ["MAX_TOKENS"],
+  // Gemini 4 "long decode" ends a capped reply with CONTINUATION (plus a
+  // continuation token) instead of MAX_TOKENS. We don't continue, so it is a truncation.
+  gemini: ["MAX_TOKENS", "CONTINUATION"],
 };
 
 /** The level a truncated draft is retried at (see callProvider). */
