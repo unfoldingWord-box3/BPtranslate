@@ -2221,6 +2221,9 @@ export const api = {
       twl?: number;
       fetched?: { ult: boolean; ust: boolean; orig: boolean; tn: boolean; tq: boolean; twl: boolean };
       sources?: { tn: string | null; tq: string | null };
+      /** English notes kept in Aquifer chapter ranges because no Aquifer note
+       *  claimed them (#959). Present only for a book with an Aquifer range. */
+      aquiferEnglishKept?: number;
     }>(`/api/books/${encodeURIComponent(book)}/import`, {
       method: "POST",
       timeoutMs: 120_000,

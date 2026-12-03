@@ -25,6 +25,7 @@ import { bulkReviewState } from "./reviewState.ts";
 import { draftScorecard } from "./draftScorecard.ts";
 import { convertAquiferBook, type EnRow, type ResolvedNote } from "./aquiferConvert.ts";
 import { loadEnglishLinks } from "./aquiferLinks.ts";
+import { enRowsToTsv, unclaimedEnRows } from "./aquiferRangeLeftovers.ts";
 import { aquiferJsonUrl, aquiferLangFor } from "./aquiferSources.ts";
 import {
   BOOK_NUMBERS,
@@ -521,6 +522,11 @@ interface ImportCounts {
   tq: number;
   twl: number;
   fetched: { ult: boolean; ust: boolean; orig: boolean; tn: boolean; tq: boolean; twl: boolean };
+  /** Issue #959: English (en_tn) notes inserted in Aquifer chapter ranges because
+   *  no Aquifer note claimed them (chapter intros, verse-range rows). Their verse
+   *  may also hold an "unmatched" Aquifer draft for the same note. Present only
+   *  when the book has an Aquifer range. */
+  aquiferEnglishKept?: number;
   /** Resource-source provenance: 'source:<owner>/<repo>' when the resource came
    *  from the project's English translationSource instead of the org/lane's own
    *  repo, else null. tn/tq additionally support 'aquifer:<lang>'; ult/ust/twl
@@ -567,7 +573,9 @@ async function fetchRangeNoteFiles(
 // Aquifer per-chapter-range notes (issue #103 follow-up). Fetches the en_tn
 // skeleton ONCE (via the project's translationSource) plus the Aquifer JSON for
 // the book, converts with the shared converter, and returns each range's notes
-// filtered to its chapters. tN only. A missing translationSource, en_tn file, or
+// filtered to its chapters, plus the en_tn rows in those chapters that no
+// in-range Aquifer note claims (issue #959; see aquiferRangeLeftovers.ts) as a TSV
+// for insertTnRows. tN only. A missing translationSource, en_tn file, or
 // Aquifer JSON is a HARD error — never silently fall back to the base source for
 // those chapters (that would import the wrong content and skip the hold-out).
 async function fetchAquiferRangeNotes(
@@ -575,9 +583,12 @@ async function fetchAquiferRangeNotes(
   cfg: ProjectConfig,
   book: string,
   ranges: ResolvedSourceRange[],
-): Promise<Array<{ range: ResolvedSourceRange; aqLang: string; notes: ResolvedNote[] }>> {
+): Promise<{
+  perRange: Array<{ range: ResolvedSourceRange; aqLang: string; notes: ResolvedNote[] }>;
+  englishLeftoverTsv: string | null;
+}> {
   const aquiferRanges = ranges.filter((r) => r.source.kind === "aquifer");
-  if (aquiferRanges.length === 0) return [];
+  if (aquiferRanges.length === 0) return { perRange: [], englishLeftoverTsv: null };
 
   // en_tn skeleton — the join target Aquifer notes graft onto.
   const enRef = translationSourceRepoRef(cfg, "tn");
@@ -617,13 +628,22 @@ async function fetchAquiferRangeNotes(
   const links = await loadEnglishLinks(aqLang, aqItems as Parameters<typeof loadEnglishLinks>[1]);
   const { notes } = convertAquiferBook(aqItems as Parameters<typeof convertAquiferBook>[0], enRows, links);
 
-  return aquiferRanges.map((range) => {
+  const perRange = aquiferRanges.map((range) => {
     const inRange = notes.filter((n) => {
       const [ch] = refParts(n.ref);
       return ch >= range.chapter_start && ch <= range.chapter_end;
     });
     return { range, aqLang, notes: inRange };
   });
+  // Claims come from the notes each range will insert, never from a converted
+  // note outside every range (it is not inserted, so it must not hide a row).
+  const leftovers = unclaimedEnRows(
+    enRows,
+    perRange.map(({ range, notes: inRange }) => ({
+      chapterStart: range.chapter_start, chapterEnd: range.chapter_end, notes: inRange,
+    })),
+  );
+  return { perRange, englishLeftoverTsv: enRowsToTsv(leftovers) };
 }
 
 // Pre-wipe scan (issue #126 cold-review follow-up): a row id repeated WITHIN
@@ -690,7 +710,7 @@ async function insertMergedNotes(
   ranges: ResolvedSourceRange[],
   rangeFiles: Array<{ range: ResolvedSourceRange; raw: string }>,
   renew: () => Promise<void>,
-  aquiferInserts: Array<{ run: () => Promise<number> }> = [],
+  aquiferInserts: Array<{ run: (usedIds?: Set<string>) => Promise<number> }> = [],
 ): Promise<number> {
   if (ranges.length === 0) {
     // No cross-source ranges: the base file is the whole book (Tier 1 fast path).
@@ -715,7 +735,7 @@ async function insertMergedNotes(
   }
   for (const { run } of aquiferInserts) {
     await renew();
-    total += await run();
+    total += await run(usedIds);
   }
   return total;
 }
@@ -980,7 +1000,7 @@ async function importBookFromDcs(
   // missing source fails loudly with no destructive change (same contract as the
   // DCS range files). tqPlan never carries aquifer ranges (resolveRangeSource
   // rejects aquifer for tq), so there is no tq equivalent.
-  const tnAquiferRanges = await fetchAquiferRangeNotes(env, cfg, book, tnPlan.ranges);
+  const tnAquifer = await fetchAquiferRangeNotes(env, cfg, book, tnPlan.ranges);
 
   // Cross-source ID collisions (issue #103's original concern — two source
   // files reusing the same row id for DIFFERENT chapters of the merged book) no
@@ -1149,12 +1169,29 @@ async function importBookFromDcs(
     counts.verses += await insertVerses(env, book, origVersion, origRaw, olGen, null);
 
     await renewBoth();
+    // Issue #959: in Aquifer chapters, first the en_tn rows no Aquifer note
+    // claims, as ordinary rows nobody has edited (insertTnRows, sharing the
+    // merge's usedIds so kept-note handling and id remapping still apply), THEN
+    // the Aquifer notes, whose id minting reads the ids already in D1.
+    if (tnAquifer.perRange.length > 0) counts.aquiferEnglishKept = 0;
+    const tnAquiferInserts: Array<{ run: (usedIds?: Set<string>) => Promise<number> }> = [
+      ...(tnAquifer.englishLeftoverTsv
+        ? [{
+            run: async (usedIds?: Set<string>) => {
+              const n = await insertTnRows(env, book, tnAquifer.englishLeftoverTsv, userId, litGen, simGen, undefined, usedIds);
+              counts.aquiferEnglishKept = n;
+              return n;
+            },
+          }]
+        : []),
+      ...tnAquifer.perRange.map(({ notes, aqLang }) => ({
+        run: () => insertAquiferRangeNotes(env, book, notes, userId, litGen, simGen, aqLang),
+      })),
+    ];
     counts.tn = await insertMergedNotes(
       (raw, filter, usedIds) => insertTnRows(env, book, raw, userId, litGen, simGen, filter, usedIds),
       tnRaw, tnPlan.ranges, tnRangeFiles, renewBoth,
-      tnAquiferRanges.map(({ notes, aqLang }) => ({
-        run: () => insertAquiferRangeNotes(env, book, notes, userId, litGen, simGen, aqLang),
-      })),
+      tnAquiferInserts,
     );
     await renewBoth();
     counts.tq = await insertMergedNotes(
@@ -1483,12 +1520,24 @@ async function insertAquiferRangeNotes(
 ): Promise<number> {
   if (notes.length === 0) return 0;
 
-  // Live ids for this book (base + dcs ranges already inserted), INCLUDING any
-  // soft-deleted rows — the PK is (book, id) and a tombstone keeps its slot.
-  const usedIds = new Set(
-    ((await env.DB.prepare(`SELECT id FROM tn_rows WHERE book = ?1`).bind(book).all<{ id: string }>()).results ?? [])
-      .map((r) => r.id),
-  );
+  // Live ids for this book (base + dcs ranges + #959 English leftovers already
+  // inserted), INCLUDING any soft-deleted rows — the PK is (book, id) and a
+  // tombstone keeps its slot.
+  const existing =
+    (await env.DB.prepare(`SELECT id, chapter, verse, sort_order FROM tn_rows WHERE book = ?1`)
+      .bind(book)
+      .all<{ id: string; chapter: number; verse: number; sort_order: number | null }>()).results ?? [];
+  const usedIds = new Set(existing.map((r) => r.id));
+  // Rows already at a verse (the #959 English leftovers, notes kept by #924)
+  // used their own per-verse ordinals from 100, so start this verse's drafts
+  // after the highest one. Without this both runs number from 100 and tie,
+  // and reads (ORDER BY ..., sort_order, id) interleave them by id.
+  const verseMaxSort = new Map<number, number>();
+  for (const r of existing) {
+    if (r.sort_order == null) continue;
+    const key = r.chapter * 100000 + r.verse;
+    verseMaxSort.set(key, Math.max(verseMaxSort.get(key) ?? 0, r.sort_order));
+  }
 
   const insertStmt = env.DB.prepare(
     `INSERT INTO tn_rows
@@ -1506,7 +1555,8 @@ async function insertAquiferRangeNotes(
   );
 
   const now = Math.floor(Date.now() / 1000);
-  const nextSort = makeVerseSortOrder();
+  const verseOrdinal = makeVerseSortOrder();
+  const nextSort = (ch: number, v: number) => (verseMaxSort.get(ch * 100000 + v) ?? 0) + verseOrdinal(ch, v);
   let expected = 0;
   let landed = 0;
   let batch: D1PreparedStatement[] = [];

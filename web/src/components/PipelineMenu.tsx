@@ -323,10 +323,12 @@ export function PipelineMenu({ book, chapter, onMessage, onImported, renderTrigg
         ...(confirmDiscardEdits ? { confirmDiscardEdits: true } : {}),
       });
       const sources = importedSourceRepos(res.sources).join(", ");
+      const kept = res.aquiferEnglishKept ?? 0;
       onMessage?.(
-        sources
+        (sources
           ? t("pipeline.resourceDone", { book, sources })
-          : t("pipeline.resourceDoneNoSources", { book }),
+          : t("pipeline.resourceDoneNoSources", { book })) +
+          (kept > 0 ? " " + t("flowBooks.detail.aquiferEnglishKept", { count: kept }) : ""),
       );
       setResourceConfirm(null);
       onImported?.();
