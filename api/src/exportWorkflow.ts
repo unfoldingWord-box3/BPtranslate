@@ -1246,12 +1246,12 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
     // unreviewed drafts with an empty snapshot, e.g. Aquifer imports) keep
     // master's existing line instead of shipping a blank cell; a row master
     // doesn't have is left out. Chapter mode does the same against its merge
-    // base inside mergeChapterAgainstBase. Fails closed on a real commit when
-    // master can't be read, since rendering those rows blank is the bug.
+    // base inside mergeChapterAgainstBase. Fails closed when master can't be
+    // read (dry runs too, so a dry run never shows a render a commit wouldn't).
     if (!chapters && built.keepDoor43Ids.length > 0) {
       const masterGate = await this.fetchResourceMasterGate(book, resource, dcsOwner, dcsRepo, "master");
       let skipReason: string | null = null;
-      if (masterGate.kind === "unreadable" && dcsAllowed) {
+      if (masterGate.kind === "unreadable") {
         skipReason = "keep_door43:master_unreadable";
       } else {
         try {
