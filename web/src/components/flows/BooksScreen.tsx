@@ -403,10 +403,12 @@ function BookDetailPanel({
   // confirm. This callback is the shared post-import path.
   const handleImported = (res: Awaited<ReturnType<typeof api.importBook>>) => {
     const sources = importedSourceRepos(res.sources);
+    const kept = res.aquiferEnglishKept ?? 0;
     setMessage(
-      sources.length
+      (sources.length
         ? t("flowBooks.detail.importedFrom", { book, sources: sources.join(", ") })
-        : t("flowBooks.detail.importedBook", { book }),
+        : t("flowBooks.detail.importedBook", { book })) +
+        (kept > 0 ? " " + t("flowBooks.detail.aquiferEnglishKept", { count: kept }) : ""),
     );
     setJustImported(true);
     void (async () => {

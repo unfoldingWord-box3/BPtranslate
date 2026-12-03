@@ -2067,6 +2067,8 @@
       "adminSetup": "Admin → Setup",
       "importedFrom": "Imported {{book}} from {{sources}}.",
       "importedBook": "Imported {{book}}.",
+      "aquiferEnglishKept_one": "{{count}} English note in the Aquifer chapters had no matching Aquifer note, so it was kept in English. Its verse may also show an unmatched Aquifer draft of the same note.",
+      "aquiferEnglishKept_other": "{{count}} English notes in the Aquifer chapters had no matching Aquifer note, so they were kept in English. Their verses may also show an unmatched Aquifer draft of the same note.",
       "hasLocalEdits": "{{book}} already carries local edits ({{tn}} tN, {{tq}} tQ, {{twl}} TWL, {{verses}} verses). A destructive re-import would discard them, so it is not offered here.",
       "importFailed": "Import of {{book}} failed: {{error}}",
       "notYetImported": "Not yet imported"
