@@ -1174,7 +1174,9 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
     // (Chapter mode never reaches here with heldForReview > 0 — the check
     // above already returned — so this stays the whole-book, all-held-only
     // behaviour it always was.)
-    if (built.rowCount === 0 && built.heldForReview > 0) {
+    // Whole-book renders a placeholder per held row (#957), so "all held" is
+    // rowCount === heldForReview rather than rowCount === 0.
+    if (built.heldForReview > 0 && built.rowCount === built.heldForReview) {
       const reason = `held_for_review:${built.heldForReview}`;
       await this.recordSnapshot(book, resource, null, null, 0, reason, null, null, chapterLabel);
       return {
@@ -2115,9 +2117,9 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
       // non-validated AI draft ships its pre-draft snapshot, never DCS-bound
       // draft content); rows on FOREIGN-sourced chapters additionally require
       // either 'validated' (live content) or a usable snapshot — anything else
-      // is OMITTED from the render and counted as held-for-review. Omission
-      // shrinks the render; over a populated master that is the shrink guard's
-      // territory, by design.
+      // is counted as held-for-review and never rendered with its own text:
+      // chapter mode omits it (and fails closed below), whole-book renders a
+      // blank placeholder that exportOne swaps for Door43's line (#957).
       const foreign = await this.foreignNoteChapters(book, resource);
       let heldForReview = 0;
       const gated: Array<TnRow | TqRow> = [];
@@ -2128,6 +2130,17 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
         const { row, legacy, keepDoor43 } = gateTsvRowForPublish(r, fields, foreign);
         if (row == null) {
           heldForReview++;
+          // Whole-book (#957): a held row keeps Door43's line rather than being
+          // deleted from Door43. Render a placeholder with the gated fields
+          // blanked (never the foreign text) for exportOne's keepDoor43Rows
+          // swap, which drops it when Door43 has no such row. Chapter mode
+          // still omits it and fails closed on heldForReview.
+          if (!chapters) {
+            const placeholder: Record<string, unknown> = { ...r };
+            for (const f of fields) placeholder[f] = null;
+            gated.push(placeholder as unknown as TnRow | TqRow);
+            keepDoor43Ids.push(r.id);
+          }
           continue;
         }
         if (keepDoor43) keepDoor43Ids.push(r.id);
@@ -2137,7 +2150,7 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
         gated.push(row);
       }
       if (heldForReview > 0) {
-        console.log(`export gate: ${resource} ${book} held ${heldForReview} foreign-sourced row(s) for review (not validated, no snapshot) — omitted from render`);
+        console.log(`export gate: ${resource} ${book} held ${heldForReview} foreign-sourced row(s) for review (not validated, no snapshot) — ${chapters ? "omitted from render" : "Door43's line kept"}`);
       }
       // Zero gated rows: a whole-book render returns "" (unchanged — exportOne
       // reads that as no_rows and skips the commit entirely). A CHAPTER render
