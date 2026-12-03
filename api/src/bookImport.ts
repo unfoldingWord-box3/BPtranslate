@@ -1178,7 +1178,10 @@ async function importBookFromDcs(
       ...(tnAquifer.englishLeftoverTsv
         ? [{
             run: async (usedIds?: Set<string>) => {
-              const n = await insertTnRows(env, book, tnAquifer.englishLeftoverTsv, userId, litGen, simGen, undefined, usedIds);
+              const n = await insertTnRows(
+                env, book, tnAquifer.englishLeftoverTsv, userId, litGen, simGen, undefined, usedIds,
+                { replaceRestoredKept: false },
+              );
               counts.aquiferEnglishKept = n;
               return n;
             },
@@ -1379,6 +1382,11 @@ async function insertTnRows(
   simGen: number,
   chapterFilter?: (chapter: number) => boolean,
   usedIds?: Set<string>,
+  // false for the #959 English-leftover pass in Aquifer chapters: those rows are
+  // the en_tn skeleton, not the org's own master, so they must never replace a
+  // restored kept note (#924). A kept note that holds a row still makes the row
+  // skip, and a different note sharing a kept id is still re-minted.
+  opts: { replaceRestoredKept?: boolean } = {},
 ): Promise<number> {
   if (!raw) return 0;
   const { rows } = parseTsv(raw);
@@ -1403,7 +1411,7 @@ async function insertTnRows(
   // carries as the same note, is replaced by master's row (master wins once
   // the note is back there; restoredKeptNotesMasterCarries). Hidden notes stay.
   const kept = await keptSwitchedOffNotes(env.DB, book);
-  const replaced = restoredKeptNotesMasterCarries(
+  const replaced = opts.replaceRestoredKept === false ? [] : restoredKeptNotesMasterCarries(
     kept,
     rows.flatMap((r) => {
       const rowId = r["ID"];
