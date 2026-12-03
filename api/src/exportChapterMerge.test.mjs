@@ -10,6 +10,7 @@ import {
   mergeTsvChapterRange,
   missingOutOfRangeIds,
   chapterShrinkRefused,
+  keepDoor43Rows,
 } from "./exportChapterMerge.ts";
 
 function assert(cond, msg) {
@@ -379,6 +380,71 @@ console.log("missingOutOfRangeIds");
     JSON.stringify(missingOutOfRangeIds(master, merged, { start: 2, end: 2 })) === JSON.stringify(["a1", "c1"]),
     "BOM and whitespace-padded references are tolerated",
   );
+}
+
+console.log("[keepDoor43Rows] unreviewed rows keep Door43's line (#956)");
+{
+  // The MRK case: two drafts render blank; Door43 has English for both.
+  const base = tsv(HEADER, [row("1:1", "a1", "English a1"), row("1:2", "b1", "English b1"), row("1:3", "c1", "English c1")]);
+  const rendered = tsv(HEADER, [row("1:1", "a1", "Reviewed Arabic"), row("1:2", "b1", ""), row("1:3", "c1", "")]);
+  const r = keepDoor43Rows(rendered, base, new Set(["b1", "c1"]));
+  assert(
+    r.content === tsv(HEADER, [row("1:1", "a1", "Reviewed Arabic"), row("1:2", "b1", "English b1"), row("1:3", "c1", "English c1")]),
+    "flagged rows take Door43's line verbatim; reviewed rows keep the render",
+  );
+  assert(r.kept === 2 && r.dropped === 0 && r.rowCount === 3, "counts: 2 kept, 0 dropped, 3 rows");
+}
+{
+  // A flagged row Door43 doesn't have is left out, never shipped blank.
+  const base = tsv(HEADER, [row("1:1", "a1", "English a1")]);
+  const rendered = tsv(HEADER, [row("1:1", "a1", ""), row("1:2", "new1", "")]);
+  const r = keepDoor43Rows(rendered, base, new Set(["a1", "new1"]));
+  assert(r.content === tsv(HEADER, [row("1:1", "a1", "English a1")]), "flagged row missing from Door43 is dropped");
+  assert(r.kept === 1 && r.dropped === 1 && r.rowCount === 1, "counts: 1 kept, 1 dropped");
+}
+{
+  // No Door43 file yet (bootstrap): every flagged row is dropped.
+  const rendered = tsv(HEADER, [row("1:1", "a1", "ok"), row("1:2", "b1", "")]);
+  const r = keepDoor43Rows(rendered, null, new Set(["b1"]));
+  assert(r.content === tsv(HEADER, [row("1:1", "a1", "ok")]) && r.dropped === 1, "no base → flagged rows dropped");
+}
+{
+  // Render order wins: Door43's line goes where the render put the row.
+  const base = tsv(HEADER, [row("1:2", "b1", "B"), row("1:1", "a1", "A")]);
+  const rendered = tsv(HEADER, [row("1:1", "a1", ""), row("1:2", "b1", "")]);
+  const r = keepDoor43Rows(rendered, base, new Set(["a1", "b1"]));
+  assert(r.content === tsv(HEADER, [row("1:1", "a1", "A"), row("1:2", "b1", "B")]), "kept lines follow render order");
+}
+{
+  // Empty ID set: render passes through unchanged (base not even parsed).
+  const rendered = tsv(HEADER, [row("1:1", "a1", "")]);
+  const r = keepDoor43Rows(rendered, "garbage", new Set());
+  assert(r.content === rendered && r.kept === 0 && r.dropped === 0, "no flagged IDs → unchanged");
+}
+{
+  // BOM / CRLF on the base are tolerated.
+  const base = "\uFEFF" + [HEADER, row("1:1", "a1", "A")].join("\r\n") + "\r\n";
+  const rendered = tsv(HEADER, [row("1:1", "a1", "")]);
+  const r = keepDoor43Rows(rendered, base, new Set(["a1"]));
+  assert(r.content === tsv(HEADER, [row("1:1", "a1", "A")]), "BOM + CRLF base tolerated");
+}
+{
+  // Chapter export: a flagged row whose Door43 line sits OUTSIDE the range is
+  // left out of the render, and the merge keeps Door43's line where it is.
+  const base = tsv(HEADER, [row("1:1", "a1", "A"), row("2:1", "b1", "B")]);
+  const rendered = tsv(HEADER, [row("2:1", "a1", ""), row("2:1", "b1", "")]);
+  const k = keepDoor43Rows(rendered, base, new Set(["a1", "b1"]), { start: 2, end: 2 });
+  assert(k.content === tsv(HEADER, [row("2:1", "b1", "B")]), "out-of-range Door43 line not spliced into the range render");
+  const m = mergeTsvChapterRange(base, k.content, { start: 2, end: 2 });
+  assert(m.content === base, "merge result equals Door43's file: both rows untouched");
+}
+{
+  // A base with different columns can't be spliced in: refuse.
+  const base = tsv("Reference\tID\tNote", ["1:1\ta1\tA"]);
+  const rendered = tsv(HEADER, [row("1:1", "a1", "")]);
+  let threw = "";
+  try { keepDoor43Rows(rendered, base, new Set(["a1"])); } catch (e) { threw = e.message; }
+  assert(threw === "header_mismatch", "header mismatch throws");
 }
 
 console.log("All exportChapterMerge tests passed.");

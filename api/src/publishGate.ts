@@ -66,8 +66,12 @@ export function publishGateDecision(
 }
 
 // TSV row wrapper: apply publishGateDecision to one tn/tq row.
-//   row: null → the row is OMITTED from the render (caller counts it).
-//   legacy    → caller logs the own-provenance no-snapshot exception.
+//   row: null  → the row is OMITTED from the render (caller counts it).
+//   legacy     → caller logs the own-provenance no-snapshot exception.
+//   keepDoor43 → an unreviewed draft whose snapshot has nothing to publish
+//                (empty primary field, e.g. an Aquifer import's `{note:""}`).
+//                Shipping it would blank the cell on Door43, so the caller
+//                keeps Door43's existing line for this ID instead (#956).
 // `foreignChapters` is the resolved hold-out set for this (book, resource);
 // pass null for a book with no foreign provenance at all.
 export function gateTsvRowForPublish<
@@ -80,7 +84,7 @@ export function gateTsvRowForPublish<
   row: T,
   fields: readonly string[],
   foreignChapters: HeldOut | null,
-): { row: T | null; legacy: boolean } {
+): { row: T | null; legacy: boolean; keepDoor43: boolean } {
   const foreign =
     foreignChapters != null && isChapterHeldOut(foreignChapters, row.chapter);
   const decision = publishGateDecision(
@@ -88,10 +92,12 @@ export function gateTsvRowForPublish<
     row.translation_state ?? null,
     row.pre_draft_json ?? null,
   );
-  if (decision.kind === "current") return { row, legacy: false };
-  if (decision.kind === "legacy") return { row, legacy: true };
-  if (decision.kind === "omit") return { row: null, legacy: false };
+  if (decision.kind === "current") return { row, legacy: false, keepDoor43: false };
+  if (decision.kind === "legacy") return { row, legacy: true, keepDoor43: false };
+  if (decision.kind === "omit") return { row: null, legacy: false, keepDoor43: false };
   const out: Record<string, unknown> = { ...row };
   for (const f of fields) out[f] = decision.snapshot[f] ?? null;
-  return { row: out as T, legacy: false };
+  const primary = decision.snapshot[fields[0]];
+  const keepDoor43 = primary == null || (typeof primary === "string" && primary.trim() === "");
+  return { row: out as T, legacy: false, keepDoor43 };
 }
