@@ -2117,9 +2117,9 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
       // non-validated AI draft ships its pre-draft snapshot, never DCS-bound
       // draft content); rows on FOREIGN-sourced chapters additionally require
       // either 'validated' (live content) or a usable snapshot — anything else
-      // is OMITTED from the render and counted as held-for-review. Omission
-      // shrinks the render; over a populated master that is the shrink guard's
-      // territory, by design.
+      // is counted as held-for-review and never rendered with its own text:
+      // chapter mode omits it (and fails closed below), whole-book renders a
+      // blank placeholder that exportOne swaps for Door43's line (#957).
       const foreign = await this.foreignNoteChapters(book, resource);
       let heldForReview = 0;
       const gated: Array<TnRow | TqRow> = [];
