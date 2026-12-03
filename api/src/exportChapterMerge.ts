@@ -201,3 +201,54 @@ export function mergeTsvChapterRange(
     renderedRows: renderedBody.length,
   };
 }
+
+// Keep Door43's copy of rows the export has nothing to publish for (#956).
+// `ids` are rows the publish gate flagged keepDoor43 (an unreviewed draft whose
+// pre-draft snapshot is empty, e.g. an Aquifer import). Rendering them would
+// write a blank cell over Door43's text, so each one is replaced with the base
+// file's line for the same ID, verbatim; a row the base doesn't have is left
+// out. Every other rendered line passes through untouched, in render order.
+// Throws "header_mismatch" when the base's columns differ from the render's,
+// since a base line can't be spliced into a different layout.
+// `range` (chapter exports): a base line whose Reference is outside the range
+// is left out of the render too, because mergeTsvChapterRange already keeps
+// every out-of-range base row where it is.
+export function keepDoor43Rows(
+  rendered: string,
+  baseText: string | null,
+  ids: ReadonlySet<string>,
+  range?: ChapterRange,
+): { content: string; rowCount: number; kept: number; dropped: number } {
+  const lines = splitDataLines(rendered);
+  const header = lines[0] ?? "";
+  const body = lines.slice(1);
+  const baseById = new Map<string, string>();
+  if (baseText != null && ids.size > 0) {
+    const baseLines = splitDataLines(baseText);
+    if ((baseLines[0] ?? "") !== header) throw new Error("header_mismatch");
+    for (const line of baseLines.slice(1)) {
+      const id = line.split("\t")[1] ?? "";
+      if (ids.has(id) && !baseById.has(id)) baseById.set(id, line);
+    }
+  }
+  const out: string[] = [];
+  let kept = 0;
+  let dropped = 0;
+  for (const line of body) {
+    const id = line.split("\t")[1] ?? "";
+    if (!ids.has(id)) {
+      out.push(line);
+      continue;
+    }
+    const baseLine = baseById.get(id);
+    if (baseLine != null && range && !isInRange(baseLine.split("\t")[0] ?? "", range)) {
+      kept++; // stays on Door43 at its own position via the merge
+    } else if (baseLine != null) {
+      out.push(baseLine);
+      kept++;
+    } else {
+      dropped++;
+    }
+  }
+  return { content: [header, ...out].join("\n") + "\n", rowCount: out.length, kept, dropped };
+}

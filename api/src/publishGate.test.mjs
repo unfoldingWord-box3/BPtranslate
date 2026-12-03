@@ -147,4 +147,31 @@ console.log("[gateTsvRowForPublish] whole-book marker ({ all: true }) and no-for
     "null foreign set: draft without snapshot → kept + legacy flag (old behavior)");
 }
 
+console.log("[gateTsvRowForPublish] keepDoor43: unreviewed draft with nothing to publish (#956)");
+{
+  const tn = (state, pre) => ({
+    id: "kpq1", chapter: 1, verse: 1,
+    note: "Arabic AI draft", tags: null,
+    translation_state: state, pre_draft_json: pre,
+  });
+  // The Aquifer import's placeholder snapshot: the MRK blank-note case.
+  const aq = gateTsvRowForPublish(tn("ai_draft", JSON.stringify({ note: "", tags: null })), ["note", "tags"], null);
+  assert(aq.row !== null && aq.keepDoor43, "ai_draft + snapshot note \"\" → keepDoor43");
+  const ws = gateTsvRowForPublish(tn("edited", JSON.stringify({ note: "  ", tags: null })), ["note", "tags"], null);
+  assert(ws.keepDoor43, "edited + whitespace-only snapshot note → keepDoor43");
+  const nul = gateTsvRowForPublish(tn("ai_draft", JSON.stringify({ tags: "x" })), ["note", "tags"], null);
+  assert(nul.keepDoor43, "snapshot missing the primary field → keepDoor43");
+  const real = gateTsvRowForPublish(tn("ai_draft", JSON.stringify({ note: "published", tags: null })), ["note", "tags"], null);
+  assert(!real.keepDoor43 && real.row.note === "published", "snapshot with real text → ships the snapshot, no keepDoor43");
+  assert(!gateTsvRowForPublish(tn("validated", null), ["note", "tags"], null).keepDoor43, "validated → no keepDoor43");
+  assert(!gateTsvRowForPublish(tn(null, null), ["note", "tags"], null).keepDoor43, "untouched → no keepDoor43");
+  assert(!gateTsvRowForPublish(tn("ai_draft", null), ["note", "tags"], null).keepDoor43, "legacy (no snapshot) → no keepDoor43");
+  // tq: primary field is the question.
+  const tq = gateTsvRowForPublish(
+    { id: "q1", chapter: 2, verse: 1, question: "draft q", response: "draft r", translation_state: "ai_draft", pre_draft_json: JSON.stringify({ question: "", response: "old r" }) },
+    ["question", "response"], null,
+  );
+  assert(tq.keepDoor43, "tq: empty snapshot question → keepDoor43");
+}
+
 console.log("publishGate tests passed");

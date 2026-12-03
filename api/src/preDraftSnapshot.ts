@@ -58,7 +58,8 @@ export function exportGateDecision(
 // TSV export gate for one tn/tq row: substitute the snapshotted fields (tn:
 // note/tags; tq: question/response) when the row is a non-validated draft with
 // a snapshot; otherwise return the row unchanged. `legacy` tells the caller to
-// log the one-time exception. Row count is never changed by this gate.
+// log the one-time exception. Row count is never changed by this gate (the
+// export may still swap or drop a row afterwards: see keepDoor43Rows, #956).
 export function gateTsvRowForExport<
   T extends { translation_state?: string | null; pre_draft_json?: string | null },
 >(

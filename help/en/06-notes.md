@@ -121,5 +121,5 @@ While a **Translate chapter** run is starting, running or paused on a chapter, t
 ## Good to know
 - Your text is kept in your browser while you type. The top bar shows **N unsaved** until you save. See [Saving and working offline](#help:save-and-sync).
 - If another editor saved the same note first, a banner says your version was not saved. Select **Reload note** to see their version.
-- Only approved notes are published to Door43. Draft and edited notes keep their last published text.
+- Only approved notes are published to Door43. Draft and edited notes keep their last published text. A draft note that was never published leaves Door43 unchanged for that note.
 - If you only have view access, you can read but not edit.

@@ -107,7 +107,7 @@ import {
   getLatestContextExportStats,
 } from "./contextExportResults.ts";
 import { workspaceEnv, resolveWorkspace, primeWorkspaces } from "./workspaces.ts";
-import { chapterShrinkRefused, formatChapterRange, mergeTsvChapterRange, missingOutOfRangeIds, type ChapterRange } from "./exportChapterMerge.ts";
+import { chapterShrinkRefused, formatChapterRange, keepDoor43Rows, mergeTsvChapterRange, missingOutOfRangeIds, type ChapterRange } from "./exportChapterMerge.ts";
 import { activePipelineForChapter } from "./chapterLock";
 
 export interface ExportParams {
@@ -1111,7 +1111,7 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
     // a higher id may be missing from this export even if it predates the
     // snapshot's committed_at, so the unpublished-text check compares ids.
     const editLogWatermark = await this.currentEditLogWatermark();
-    const built = await this.buildResource(book, resource, scriptureGen, chapters);
+    let built = await this.buildResource(book, resource, scriptureGen, chapters);
 
     // After render: lease + generation/config must still match what we rendered.
     if (lane && leaseId) {
@@ -1241,6 +1241,44 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
       ? laneExport.owner
       : exportOwnerFor(this.env, projectCfg);
     const dcsRepo = lane && laneExport ? laneExport.repo : projectTarget.repo;
+
+    // Whole-book: rows the publish gate has nothing to publish for (#956 —
+    // unreviewed drafts with an empty snapshot, e.g. Aquifer imports) keep
+    // master's existing line instead of shipping a blank cell; a row master
+    // doesn't have is left out. Chapter mode does the same against its merge
+    // base inside mergeChapterAgainstBase. Fails closed when master can't be
+    // read (dry runs too, so a dry run never shows a render a commit wouldn't).
+    if (!chapters && built.keepDoor43Ids.length > 0) {
+      const masterGate = await this.fetchResourceMasterGate(book, resource, dcsOwner, dcsRepo, "master");
+      let skipReason: string | null = null;
+      if (masterGate.kind === "unreadable") {
+        skipReason = "keep_door43:master_unreadable";
+      } else {
+        try {
+          const keep = keepDoor43Rows(
+            built.content,
+            masterGate.kind === "content" ? masterGate.text : null,
+            new Set(built.keepDoor43Ids),
+          );
+          console.log("export: unreviewed rows with nothing to publish keep Door43's line", {
+            book, resource, flagged: built.keepDoor43Ids.length, kept: keep.kept, dropped: keep.dropped,
+            master: masterGate.kind,
+          });
+          built = { ...built, content: keep.rowCount === 0 ? "" : keep.content, rowCount: keep.rowCount };
+          if (built.content === "") skipReason = "no_rows";
+        } catch (e) {
+          skipReason = `keep_door43:${e instanceof Error ? e.message : String(e)}`;
+        }
+      }
+      if (skipReason) {
+        await this.recordSnapshot(book, resource, null, null, built.rowCount, skipReason);
+        return {
+          book, resource, rowCount: built.rowCount, bytes: 0, r2Key: null,
+          branch: null, dcsCommitSha: null, dcsChanged: false,
+          dcsSkippedReason: skipReason, prNumber: null, prReason: null,
+        };
+      }
+    }
 
     // Chapter mode: reuse a still-live chapter branch instead of the
     // contributor-derived name. Without this, exporting ch14 while ch13's
@@ -2047,7 +2085,7 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
     // so a range starting at 1 or above naturally excludes front:* rows —
     // consistent with exportChapterMerge.ts's chapterOfReference.
     chapters?: ChapterRange,
-  ): Promise<{ content: string; rowCount: number; heldForReview: number; sortOrderUpdates: Array<{ id: string; sort_order: number }> }> {
+  ): Promise<{ content: string; rowCount: number; heldForReview: number; sortOrderUpdates: Array<{ id: string; sort_order: number }>; keepDoor43Ids: string[] }> {
     const db = this.env.DB;
     if (resource === "tn" || resource === "tq") {
       const chapterClause = chapters ? " AND chapter BETWEEN ?2 AND ?3" : "";
@@ -2083,12 +2121,16 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
       const foreign = await this.foreignNoteChapters(book, resource);
       let heldForReview = 0;
       const gated: Array<TnRow | TqRow> = [];
+      // Unreviewed drafts with nothing to publish (#956): rendered here, then
+      // swapped for Door43's existing line by exportOne / the chapter merge.
+      const keepDoor43Ids: string[] = [];
       for (const r of rs.results) {
-        const { row, legacy } = gateTsvRowForPublish(r, fields, foreign);
+        const { row, legacy, keepDoor43 } = gateTsvRowForPublish(r, fields, foreign);
         if (row == null) {
           heldForReview++;
           continue;
         }
+        if (keepDoor43) keepDoor43Ids.push(r.id);
         if (legacy) {
           console.log(`export gate: ${resource} ${book}/${r.id} is ${r.translation_state} with no pre-draft snapshot (legacy) — exporting current content`);
         }
@@ -2110,7 +2152,7 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
         : resource === "tn"
           ? buildTnTsv(gated as TnRow[])
           : buildTqTsv(gated as TqRow[]);
-      return { content, rowCount: gated.length, heldForReview, sortOrderUpdates: [] };
+      return { content, rowCount: gated.length, heldForReview, sortOrderUpdates: [], keepDoor43Ids };
     }
     if (resource === "twl") {
       const chapterClause = chapters ? " AND chapter BETWEEN ?2 AND ?3" : "";
@@ -2143,7 +2185,7 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
         // skip), a chapter render needs a header-only TSV so the merge can
         // remove master's in-range rows.
         const content = chapters ? buildTwlTsv([]).tsv : "";
-        return { content, rowCount: 0, heldForReview: 0, sortOrderUpdates: [] };
+        return { content, rowCount: 0, heldForReview: 0, sortOrderUpdates: [], keepDoor43Ids: [] };
       }
       const result = buildTwlTsv(rs.results, {
         book,
@@ -2156,6 +2198,7 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
         rowCount: rs.results.length,
         heldForReview: 0,
         sortOrderUpdates: result.sortOrderUpdates,
+        keepDoor43Ids: [],
       };
     }
     // ult / ust
@@ -2167,7 +2210,7 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
       )
       .bind(book, bibleVersion, scriptureGen)
       .all<VerseRow>();
-    if (rs.results.length === 0) return { content: "", rowCount: 0, heldForReview: 0, sortOrderUpdates: [] };
+    if (rs.results.length === 0) return { content: "", rowCount: 0, heldForReview: 0, sortOrderUpdates: [], keepDoor43Ids: [] };
     const headersRow = await db
       .prepare(`SELECT headers_json FROM book_usfm_meta WHERE book = ?1 AND bible_version = ?2 AND source_generation = ?3`)
       .bind(book, bibleVersion, scriptureGen)
@@ -2186,6 +2229,7 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
       rowCount: rs.results.length,
       heldForReview: 0,
       sortOrderUpdates: [],
+      keepDoor43Ids: [],
     };
   }
 
@@ -2631,7 +2675,7 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
   private async mergeChapterAgainstBase(
     book: string,
     resource: Resource,
-    built: { content: string },
+    built: { content: string; keepDoor43Ids?: readonly string[] },
     chapters: ChapterRange,
     dcsOwner: string,
     dcsRepo: string,
@@ -2715,7 +2759,11 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
     }
 
     try {
-      const merge = mergeTsvChapterRange(baseText, built.content, chapters);
+      // #956: unreviewed rows with nothing to publish keep the base's line
+      // (the branch or master — whatever Door43 holds now) rather than a blank.
+      const ids = built.keepDoor43Ids ?? [];
+      const rendered = ids.length > 0 ? keepDoor43Rows(built.content, baseText, new Set(ids), chapters).content : built.content;
+      const merge = mergeTsvChapterRange(baseText, rendered, chapters);
       return { ok: true, content: merge.content, expectedSha, merge, baseRef: baseOrigin };
     } catch (e) {
       // A merge failure (header mismatch, an out-of-range rendered row, a
@@ -2739,7 +2787,7 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
   private async mergeAndGuardChapterRange(
     book: string,
     resource: Resource,
-    built: { content: string },
+    built: { content: string; keepDoor43Ids?: readonly string[] },
     chapters: ChapterRange,
     chapterLabel: string | null,
     dcsOwner: string,
@@ -2820,7 +2868,7 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
     resource: Resource,
     chapters: ChapterRange,
     chapterLabel: string | null,
-    built: { rowCount: number; content: string },
+    built: { rowCount: number; content: string; keepDoor43Ids?: readonly string[] },
     dcsOwner: string,
     dcsRepo: string,
     branch: string,
