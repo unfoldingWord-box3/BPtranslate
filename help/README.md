@@ -82,7 +82,8 @@ then replaces the Arabic workspace's note drafts with the Arabic text recorded i
 `api/test-fixtures/translate/dry-run-ar-OBA/` (machine translation). The Door43
 roster on the Team page is invented, because the run has no Door43 sign-in. A
 capture fails, and keeps the old picture, when the screen is still loading, shows
-an error or warning, or has no Help button.
+an error or warning, or has no Help button (phone pictures and the side-by-side
+aligner have none).
 The run needs the same local setup as the e2e suites (see
 `playwright.guide.config.ts`). On Ubuntu 26.04 set
 `PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64`.
