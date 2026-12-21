@@ -2740,8 +2740,8 @@ const jobStatus: ToolDef = {
 // is no admin check here: a starter who is no longer an admin can still
 // withdraw their own run. Stopping a run that has started is #573.
 
-// pipeline_jobs states of a run the AI service has, or is being handed.
-const JOB_WITH_AI_SERVICE = new Set(["dispatching", "running", "paused_for_outage", "paused_for_usage_limit"]);
+// pipeline_jobs states of a run that has left the queue and is not over.
+const JOB_UNDER_WAY = new Set(["dispatching", "running", "paused_for_outage", "paused_for_usage_limit"]);
 const JOB_OVER: Record<string, string> = {
   done: "That run had already finished, so there is nothing to cancel.",
   failed: "That run had already failed, so there is nothing to cancel.",
@@ -2751,7 +2751,7 @@ const JOB_OVER: Record<string, string> = {
 const cancelJob: ToolDef = {
   name: "bpt_cancel_job",
   description:
-    "Cancel an AI draft run this user started (job_id from bpt_draft) while it is still queued, for example one started by mistake. Call it only when the user asks to cancel that run. Returns status: cancelled (it never reached the AI service and nothing was drafted); too_late (the AI service already has it: it cannot be stopped from here and runs to its end); already_over (state says whether it was done, failed or cancelled before this call); or not_cancelled. Give the user the message. Only the user who started the run can cancel it, and only in this project.",
+    "Cancel an AI draft run this user started (job_id from bpt_draft) while it is still queued, for example one started by mistake. Call it only when the user asks to cancel that run. Returns status: cancelled (it never reached the AI service and nothing was drafted); too_late (it has already left the queue for the AI service and cannot be stopped); already_over (state says whether it was done, failed or cancelled before this call); or not_cancelled. Give the user the message. Only the user who started the run can cancel it, and only in this project.",
   inputSchema: {
     type: "object",
     properties: {
@@ -2782,13 +2782,13 @@ const cancelJob: ToolDef = {
     }
     if (status === 409 && b.error === "cannot_cancel") {
       const state = String(b.state ?? "unknown");
-      if (JOB_WITH_AI_SERVICE.has(state)) {
+      if (JOB_UNDER_WAY.has(state)) {
         return {
           status: "too_late",
           job_id: jobId,
           state,
           message:
-            "The AI service already has this run, so it can no longer be cancelled and will run to its end. Follow it with bpt_job_status.",
+            "This run has already left the queue, so it can no longer be cancelled. Follow it with bpt_job_status.",
         };
       }
       if (Object.hasOwn(JOB_OVER, state)) return { status: "already_over", job_id: jobId, state, message: JOB_OVER[state] };
