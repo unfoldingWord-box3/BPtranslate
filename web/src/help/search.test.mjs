@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { articlesFor } from "./guideMap.ts";
 import { searchHelp } from "./search.ts";
 
 const art = (id, title, keywords, headings, body) => ({ id, title, routes: [], roles: ["editor"], keywords, headings, body });
@@ -88,4 +90,26 @@ test("English query unaffected by Arabic proclitic stripping", () => {
   const f = [art("e", "Bible", [], [], "Letters like lab and fall.")];
   assert.equal(searchHelp(f, "lab").length, 1);
   assert.equal(searchHelp(f, "bible").length, 1);
+});
+
+// Runs against the shipped guide, not the fixture: the alignment article is
+// titled محاذاة, but Arabic speakers also type مطابقة / أطابق for aligning (#738).
+const readJson = (rel) => JSON.parse(readFileSync(new URL(rel, import.meta.url), "utf8"));
+const shippedAr = articlesFor(readJson("./helpIndex.generated.json"), "ar");
+
+test("shipped Arabic guide: everyday words for aligning find the alignment article first", () => {
+  for (const q of ["مطابقة", "أطابق"]) {
+    assert.equal(searchHelp(shippedAr, q)[0]?.article.id, "alignment", q);
+  }
+});
+
+test("shipped Arabic guide: the Ask AI example question suggests the alignment article", () => {
+  const { placeholder } = readJson("../i18n/locales/ar.json").help.ask;
+  // The placeholder reads "e.g.: <question>"; people type only the question.
+  const question = placeholder.slice(placeholder.indexOf(":") + 1).trim();
+  for (const q of [placeholder, question]) {
+    // AskAi.tsx shows the top 3 hits.
+    const shown = searchHelp(shippedAr, q).slice(0, 3).map((h) => h.article.id);
+    assert.ok(shown.includes("alignment"), `${q} -> ${shown.join(", ")}`);
+  }
 });
