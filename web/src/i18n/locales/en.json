@@ -2495,7 +2495,10 @@
         "success": "Ready",
         "never": "Never generated",
         "failed": "Last run failed",
-        "shrinkRefused": "Refused (shrink guard)"
+        "shrinkRefused": "Refused (shrink guard)",
+        "queued": "Queued",
+        "noContent": "Nothing to export",
+        "dryRun": "Dry run only (nothing committed)"
       },
       "healthTile": "Health",
       "healthOk": "OK",

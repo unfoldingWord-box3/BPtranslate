@@ -86,6 +86,7 @@ export function CurateEditor({
 }: CurateEditorProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const chevronFlip = theme.direction === "rtl" ? { transform: "scaleX(-1)" } : undefined;
   const [unit, setUnit] = useState<TemplateUnit | null>(null);
   // This template's editor is on screen once loaded; drafts of any other
   // template get the unsaved-drafts reminder (#372).
@@ -296,7 +297,7 @@ export function CurateEditor({
       <Box sx={{ p: 3 }}>
         {onBack && (
           <IconButton size="small" onClick={onBack} sx={{ mb: 1, minWidth: 44, minHeight: 44 }} aria-label={t("moreTools.curate.backToList")}>
-            <ArrowBackIcon fontSize="small" />
+            <ArrowBackIcon fontSize="small" sx={chevronFlip} />
           </IconButton>
         )}
         <Alert severity="error">
@@ -323,7 +324,7 @@ export function CurateEditor({
       <Stack direction="row" alignItems="flex-start" spacing={1} sx={{ mb: 2 }}>
         {onBack && (
           <IconButton size="small" onClick={onBack} sx={{ mt: 0.25, minWidth: 44, minHeight: 44 }} aria-label={t("moreTools.curate.backToList")}>
-            <ArrowBackIcon fontSize="small" />
+            <ArrowBackIcon fontSize="small" sx={chevronFlip} />
           </IconButton>
         )}
         <Box sx={{ flex: 1, minWidth: 0 }}>

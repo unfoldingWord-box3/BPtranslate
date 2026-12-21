@@ -2763,6 +2763,7 @@ export default function TranslateNotesScreen({ book, chapter, verse, rowId, role
               </Typography>
               {englishNote ? (
                 <Typography
+                  dir="auto"
                   sx={{ fontSize: "0.97rem", lineHeight: 1.55, whiteSpace: "pre-wrap" }}
                 >
                   {unescapeNewlines(englishNote)}
@@ -2882,7 +2883,7 @@ export default function TranslateNotesScreen({ book, chapter, verse, rowId, role
             {!focusMode && (
               <Stack direction="row" justifyContent="space-between" spacing={1.25}>
                 <Button
-                  startIcon={<ChevronLeftIcon />}
+                  startIcon={<ChevronLeftIcon sx={chevronFlip} />}
                   disabled={!canPrev}
                   onClick={goPrev}
                   sx={{ minHeight: 44, color: "text.secondary", fontWeight: 700 }}
@@ -2890,7 +2891,7 @@ export default function TranslateNotesScreen({ book, chapter, verse, rowId, role
                   {t("flowTranslate.previous")}
                 </Button>
                 <Button
-                  endIcon={<ChevronRightIcon />}
+                  endIcon={<ChevronRightIcon sx={chevronFlip} />}
                   disabled={!canNext}
                   onClick={goNext}
                   sx={{ minHeight: 44, color: "text.secondary", fontWeight: 700 }}
@@ -2984,7 +2985,7 @@ export default function TranslateNotesScreen({ book, chapter, verse, rowId, role
         </Box>
         {typeSlug && typePill(typeSlug)}
         <FlowStatusChip kind={rowChip.kind} label={rowChip.label} />
-        <ChevronRightIcon fontSize="small" sx={{ color: "text.secondary", flex: "none" }} />
+        <ChevronRightIcon fontSize="small" sx={{ color: "text.secondary", flex: "none", ...chevronFlip }} />
       </Box>
     );
   };
@@ -3337,7 +3338,7 @@ export default function TranslateNotesScreen({ book, chapter, verse, rowId, role
               }}
               sx={{ bgcolor: skip.soft, width: 34, height: 34, flex: "none" }}
             >
-              <ChevronLeftIcon fontSize="small" />
+              <ChevronLeftIcon fontSize="small" sx={chevronFlip} />
             </IconButton>
             <Box sx={isTabletUp ? { minWidth: 0 } : PHONE_TITLE_SX}>
               <Typography component="h1" sx={{ fontSize: "1.0625rem", fontWeight: 700, m: 0 }}>
