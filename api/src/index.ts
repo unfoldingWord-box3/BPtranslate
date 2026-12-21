@@ -23,6 +23,7 @@ import { translationMemory } from "./translationMemory";
 import { suggestionInbox } from "./suggestionInbox";
 import { aiProvider } from "./aiProvider";
 import { helpRoutes } from "./help/helpRoutes";
+import { purgeOldHelpMisses } from "./help/helpMisses";
 import { assistantRoutes } from "./assistant/assistantRoutes";
 import { l10n } from "./l10n";
 import { books } from "./bookImport";
@@ -663,6 +664,12 @@ export default {
           error: e instanceof Error ? e.message : String(e),
         });
       }
+    }
+    // Delete help searches older than 90 days (#547) in every workspace. Here,
+    // not in runScheduledTick, because production and the live dev Worker have
+    // different daily crons; before the lessons, which can run for minutes.
+    if (controller.cron === CONTEXT_CRON || controller.cron === EXPORT_CRON) {
+      await Promise.allSettled(workspaces.map(async (ws) => purgeOldHelpMisses(workspaceEnv(env, ws).DB)));
     }
     // Lessons (#817) only after every workspace's export has been requested,
     // and all workspaces at once: one AI call can take up to 2 minutes, so

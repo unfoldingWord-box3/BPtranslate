@@ -226,4 +226,12 @@ export const ADMIN_SURFACES: AdminSurfaceEntry[] = [
     desk: { page: "observe", file: "src/components/flows/ObserveScreen.tsx", anchor: "function ObserveScreen" },
     notes: "Post-#187: workflow-stages preview + export triggers removed; keeps read-only export history and a pipeline count linking to AI studio.",
   },
+  {
+    id: "helpSearchMisses",
+    label: "Help searches that found nothing (last 90 days, most common first)",
+    classic: null,
+    desk: { page: "observe", file: "src/components/flows/ObserveScreen.tsx", anchor: "<HelpSearchMissesPanel" },
+    notes:
+      "Desk-only by design (#547), like the scorecard: classic #/preferences is slated to retire (#173). Read-only; calls GET /api/help/search-misses (admin only).",
+  },
 ];

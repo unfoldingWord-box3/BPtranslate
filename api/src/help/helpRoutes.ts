@@ -3,6 +3,7 @@
 // The per-user daily cap is reserved BEFORE the provider call (helpBudget.ts).
 // GET /api/help/status feeds the UI's "show Ask AI?" decision; PUT
 // /api/help/settings is the admin on/off switch (off by default, migration 0077).
+// /api/help/search-misses keeps guide searches that found nothing (helpMisses.ts).
 
 import { Hono } from "hono";
 import type { Env } from "../index";
@@ -23,6 +24,7 @@ import {
 } from "./helpChat.ts";
 import { capMicrosFromEnv, inputTokenBound, isMissingSchemaError, nextResetIso, remainingMicros, reserve, utcDay, worstCaseMicros } from "./helpBudget.ts";
 import { runCappedCall } from "./cappedCall.ts";
+import { listMisses, parseMiss, recordMiss } from "./helpMisses.ts";
 
 type HelpEnv = { Bindings: Env; Variables: { userId?: number; username?: string } };
 
@@ -243,6 +245,16 @@ export function makeHelpRoutes(deps: HelpRouteDeps = {}) {
     }
     return c.json({ enabled });
   });
+
+  // Any signed-in user, viewers included (viewerGuard.ts). The user is checked
+  // but never stored, and the text is never logged.
+  app.post("/search-misses", requireAuth, async (c) => {
+    const miss = parseMiss(await c.req.json().catch(() => null));
+    if (typeof miss === "string") return c.json({ code: "bad_request", detail: miss }, 400);
+    return c.json({ recorded: await recordMiss(c.env.DB, miss, now()) });
+  });
+
+  app.get("/search-misses", requireAdmin, async (c) => c.json(await listMisses(c.env.DB, now())));
 
   return app;
 }

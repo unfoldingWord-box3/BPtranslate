@@ -2590,7 +2590,17 @@
       "registering": "Registering…",
       "register": "Register",
       "claiming": "Claiming…",
-      "claim": "Claim"
+      "claim": "Claim",
+      "helpMissesTitle": "Help searches that found nothing",
+      "helpMissesSub": "What people looked for in the Help panel when no guide article matched, most common first. Use it to see which topics the guide is missing.",
+      "helpMissesPrivacy": "Only the searched words, the guide language and the time are kept, for 90 days. Who searched is not kept, and Ask AI questions are never stored.",
+      "helpMissesEmpty": "No searches without a result in the last 90 days.",
+      "helpMissesLoadFailed": "Could not load the searches. Reload the page to try again.",
+      "helpMissesNotMigrated": "This list is not available yet: the server database needs an update (migration 0091).",
+      "helpMissesColQuery": "Searched for",
+      "helpMissesColCount": "Times",
+      "helpMissesColLang": "Guide language",
+      "helpMissesColLast": "Last searched"
     },
     "curate": {
       "title": "Templates",
