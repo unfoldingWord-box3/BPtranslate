@@ -1,4 +1,5 @@
-// Issue #670 part (b): the chat MCP tools bpt_draft and bpt_job_status.
+// Issue #670 part (b): the chat MCP tools bpt_draft and bpt_job_status, and
+// bpt_cancel_job (#746).
 //
 // Run from api/:
 //   node --experimental-strip-types --no-warnings --test src/mcpDraft.test.mjs
@@ -26,7 +27,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Hono } from "hono";
 
-import { pipelines, jobResultCounts } from "./pipelines.ts";
+import { dispatchNext, pipelines, jobResultCounts } from "./pipelines.ts";
 import { chapters } from "./chapters.ts";
 import { attachAuth, chatConfirmMac, chatWriteEnv, requireCsrf } from "./auth.ts";
 import { chatIsAdmin } from "./chatLinks.ts";
@@ -483,6 +484,127 @@ test("bpt_draft: a run the bot refuses comes back as a plain refusal with the fa
     },
     { startStatus: 503 },
   );
+});
+
+// ── #746: withdraw a draft that is still waiting in line ────────────────────
+
+const NEXT_DRAFT = { book: BOOK, kind: "tq", chapter: 2, verse_start: 1, verse_end: 2 };
+const botStarts = (calls) => calls.filter((c) => c.url.endsWith("/api/pipeline/start")).length;
+const stateOf = (sqlite, id) => sqlite.prepare(`SELECT state FROM pipeline_jobs WHERE job_id = ?`).get(id).state;
+
+test("bpt_cancel_job: the starter cancels a queued draft; the bot is never called for it, even when its turn would have come", async () => {
+  const { call, draft, sqlite, env } = await fresh();
+  await withBot(async (calls) => {
+    const first = await draft(DRAFT);
+    const queued = await draft(NEXT_DRAFT);
+    assert.equal(queued.data.status, "queued", JSON.stringify(queued.data));
+    assert.match(queued.data.message, /bpt_cancel_job/);
+
+    const r = await call("bpt_cancel_job", { job_id: ` ${queued.data.job_id} ` });
+    assert.equal(r.isError, false, JSON.stringify(r.data));
+    assert.equal(r.data.status, "cancelled");
+    assert.equal(r.data.job_id, queued.data.job_id);
+    assert.equal(r.data.state, "cancelled");
+    assert.equal(stateOf(sqlite, queued.data.job_id), "cancelled");
+    assert.equal(stateOf(sqlite, first.data.job_id), "running", "the other run is untouched");
+
+    sqlite.prepare(`UPDATE pipeline_jobs SET state = 'done' WHERE job_id = ?`).run(first.data.job_id);
+    await dispatchNext(env);
+    assert.equal(botStarts(calls), 1, "only the first draft ever reached the bot");
+    assert.equal(stateOf(sqlite, queued.data.job_id), "cancelled");
+  });
+});
+
+test("bpt_cancel_job: a starter who is no longer an admin can still withdraw their own queued draft", async () => {
+  const { call, draft, sqlite } = await fresh();
+  await withBot(async () => {
+    await draft(DRAFT);
+    const queued = await draft(NEXT_DRAFT);
+    sqlite.prepare(`UPDATE user_roles SET role = 'editor' WHERE dcs_username = 'boss'`).run();
+    const r = await call("bpt_cancel_job", { job_id: queued.data.job_id });
+    assert.equal(r.data.status, "cancelled", JSON.stringify(r.data));
+  });
+});
+
+test("bpt_cancel_job: another user's job, a job in another workspace and an unknown id get bpt_job_status's not-found answer and stay queued; a viewer is refused", async () => {
+  const a = await fresh();
+  const b = await fresh();
+  await withBot(async (calls) => {
+    await a.draft(DRAFT);
+    await b.draft(DRAFT);
+    const mine = await a.draft(NEXT_DRAFT);
+    const there = await b.draft(NEXT_DRAFT);
+    assert.equal(mine.data.status, "queued", JSON.stringify(mine.data));
+    assert.equal(there.data.status, "queued", JSON.stringify(there.data));
+    const before = [a.jobs(), b.jobs()];
+    const callsBefore = calls.length;
+
+    const notFound = await a.call("bpt_job_status", { job_id: "no-such-job" });
+    assert.match(notFound.data.error, /No job with that id that you started in this project/);
+    for (const [id, token] of [
+      [mine.data.job_id, OTHER_ADMIN],
+      [mine.data.job_id, EDITOR],
+      [there.data.job_id, ADMIN],
+      ["no-such-job", ADMIN],
+      // Ids that would change the path if they were not encoded or refused.
+      ["..", ADMIN],
+      [".", ADMIN],
+      ["%2e%2e", ADMIN],
+      [`x/../${mine.data.job_id}`, ADMIN],
+      [`${mine.data.job_id}/cancel?`, ADMIN],
+      [`${mine.data.job_id}#`, ADMIN],
+    ]) {
+      assert.deepEqual(await a.call("bpt_cancel_job", { job_id: id }, token), notFound, id);
+    }
+    for (const id of [undefined, "", "  ", 7, "x".repeat(121)]) {
+      const r = await a.call("bpt_cancel_job", { job_id: id });
+      assert.equal(r.isError, true);
+      assert.equal(r.data.error, "job_id is required");
+    }
+
+    const viewer = await a.call("bpt_cancel_job", { job_id: mine.data.job_id }, VIEWER);
+    assert.equal(viewer.isError, true);
+    assert.match(viewer.data.error, /reader cannot edit in this project/);
+
+    assert.deepEqual([a.jobs(), b.jobs()], before, "every job is as it was");
+    assert.equal(calls.length, callsBefore, "the bot heard nothing");
+  });
+});
+
+test("bpt_cancel_job: a job with the AI service cannot be stopped, and a finished one is called finished, not running", async () => {
+  const { call, draft, sqlite } = await fresh();
+  await withBot(async () => {
+    const { data } = await draft(DRAFT);
+    const set = sqlite.prepare(`UPDATE pipeline_jobs SET state = ? WHERE job_id = ?`);
+    const tryCancel = async (state) => {
+      set.run(state, data.job_id);
+      const r = await call("bpt_cancel_job", { job_id: data.job_id });
+      assert.equal(r.isError, false, JSON.stringify(r.data));
+      assert.equal(r.data.state, state);
+      assert.equal(stateOf(sqlite, data.job_id), state, "the job is left as it was");
+      return r.data;
+    };
+    for (const state of ["dispatching", "running", "paused_for_outage", "paused_for_usage_limit"]) {
+      const d = await tryCancel(state);
+      assert.equal(d.status, "too_late", state);
+      assert.match(d.message, /can no longer be cancelled/);
+      assert.doesNotMatch(d.message, /already (finished|failed|cancelled)/);
+    }
+    for (const [state, said] of [
+      ["done", /already finished/],
+      ["failed", /already failed/],
+      ["cancelled", /already cancelled/],
+    ]) {
+      const d = await tryCancel(state);
+      assert.equal(d.status, "already_over", state);
+      assert.match(d.message, said);
+      assert.doesNotMatch(d.message, /running|AI service|will finish/);
+    }
+    // A state this tool does not know claims neither.
+    const odd = await tryCancel("unknown");
+    assert.equal(odd.status, "not_cancelled");
+    assert.doesNotMatch(odd.message, /running|AI service|already/);
+  });
 });
 
 // ── #747: preview, then a confirm that covers exactly that list ─────────────

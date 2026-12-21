@@ -9,7 +9,8 @@
 // a real editor, and run the same PATCH / validate routes the web app uses, as
 // that user, pinned to the version the reviewer was shown. bpt_draft (part b)
 // starts an AI draft through the web app's POST /api/pipelines/start, for
-// admins only, and bpt_job_status reads it back. The template tools
+// admins only, bpt_job_status reads it back, and bpt_cancel_job (#746) lets
+// its starter withdraw it while it is still queued. The template tools
 // (bpt_templates_for_row, bpt_edit_template, bpt_approve_template) do the same
 // for note templates, and bpt_get_article, bpt_edit_article and
 // bpt_approve_article (part d) for tW/tA article parts; their reads go through
@@ -2612,7 +2613,7 @@ const draft: ToolDef = {
           st === "already_running"
             ? "This user already started this draft; job_id is that run. Nothing new was started."
             : st === "queued"
-              ? `The draft is queued (position ${String(b.queuePosition ?? "?")}); one run goes at a time. Check on it with bpt_job_status.`
+              ? `The draft is queued (position ${String(b.queuePosition ?? "?")}); one run goes at a time. Check on it with bpt_job_status; bpt_cancel_job withdraws it while it is still queued.`
               : "The draft is running. Check on it with bpt_job_status.",
       };
     }
@@ -2730,6 +2731,75 @@ const jobStatus: ToolDef = {
         : {}),
       updated_at: b.updatedAt ?? null,
     };
+  },
+};
+
+// ── Withdraw a queued draft (issue #746) ────────────────────────────────────
+// The web app's own POST /api/pipelines/:jobId/cancel, as the linked user. The
+// route cancels only the caller's own job, and only while it is queued. There
+// is no admin check here: a starter who is no longer an admin can still
+// withdraw their own run. Stopping a run that has started is #573.
+
+// pipeline_jobs states of a run the AI service has, or is being handed.
+const JOB_WITH_AI_SERVICE = new Set(["dispatching", "running", "paused_for_outage", "paused_for_usage_limit"]);
+const JOB_OVER: Record<string, string> = {
+  done: "That run had already finished, so there is nothing to cancel.",
+  failed: "That run had already failed, so there is nothing to cancel.",
+  cancelled: "That run was already cancelled.",
+};
+
+const cancelJob: ToolDef = {
+  name: "bpt_cancel_job",
+  description:
+    "Cancel an AI draft run this user started (job_id from bpt_draft) while it is still queued, for example one started by mistake. Call it only when the user asks to cancel that run. Returns status: cancelled (it never reached the AI service and nothing was drafted); too_late (the AI service already has it: it cannot be stopped from here and runs to its end); already_over (state says whether it was done, failed or cancelled before this call); or not_cancelled. Give the user the message. Only the user who started the run can cancel it, and only in this project.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      session_token: SESSION_TOKEN_SCHEMA,
+      job_id: { type: "string", maxLength: 120 },
+    },
+    required: ["session_token", "job_id"],
+    additionalProperties: false,
+  },
+  run: async (args, ctx) => {
+    const session = await principalFrom(args, ctx);
+    if (typeof args.job_id !== "string" || !args.job_id.trim() || args.job_id.length > 120) throw new ToolInputError("job_id is required");
+    const jobId = args.job_id.trim();
+    // encodeURIComponent leaves dots alone, and a "." or ".." segment would
+    // send this POST to another path.
+    if (jobId === "." || jobId === "..") throw new ToolInputError(NO_SUCH_JOB);
+    const { status, body } = await session.send("POST", `/api/pipelines/${encodeURIComponent(jobId)}/cancel`);
+    const b = (body ?? {}) as Record<string, unknown>;
+    // The same answer as bpt_job_status, so a job id cannot be probed.
+    if (status === 403 || status === 404) throw new ToolInputError(NO_SUCH_JOB);
+    if (status === 200) {
+      return {
+        status: "cancelled",
+        job_id: jobId,
+        state: "cancelled",
+        message: "The run is cancelled. It never reached the AI service, so nothing was drafted.",
+      };
+    }
+    if (status === 409 && b.error === "cannot_cancel") {
+      const state = String(b.state ?? "unknown");
+      if (JOB_WITH_AI_SERVICE.has(state)) {
+        return {
+          status: "too_late",
+          job_id: jobId,
+          state,
+          message:
+            "The AI service already has this run, so it can no longer be cancelled and will run to its end. Follow it with bpt_job_status.",
+        };
+      }
+      if (Object.hasOwn(JOB_OVER, state)) return { status: "already_over", job_id: jobId, state, message: JOB_OVER[state] };
+      return {
+        status: "not_cancelled",
+        job_id: jobId,
+        state,
+        message: "BPtranslate did not cancel this run. Check on it with bpt_job_status.",
+      };
+    }
+    throw new Error(`bpt_cancel_job: BPtranslate answered ${status} (${String(b.error ?? "")})`);
   },
 };
 
@@ -3180,7 +3250,7 @@ const restoreTerm: ToolDef = {
 
 export const TOOLS: ToolDef[] = [
   whoami, linkAccount, listBooks, packageStatus, chunkWork, getRow, chunkList, getVerses, editRow, approve,
-  templatesForRow, editTemplate, approveTemplate, getArticle, editArticle, approveArticle, bulkSetState, draft, jobStatus,
+  templatesForRow, editTemplate, approveTemplate, getArticle, editArticle, approveArticle, bulkSetState, draft, jobStatus, cancelJob,
   getPreferences, getPreferencesHistory, editPreferences, listTerms, addTerm, editTerm, deleteTerm, restoreTerm,
 ];
 
