@@ -1,6 +1,6 @@
 import { test as setup, expect, request as pwRequest } from "@playwright/test";
 import { mintToken } from "../concurrency/helpers";
-import { GUIDE_BOOK, WORKSPACES } from "./target";
+import { arabicNotes, GUIDE_BOOK, WORKSPACES } from "./target";
 
 // Playwright "setup" project (the capture project depends on it). Onboards and
 // imports every workspace in target.ts through the same API calls the app makes:
@@ -76,6 +76,21 @@ for (const [lang, ws] of Object.entries(WORKSPACES)) {
           Object.keys(ch.verses?.[key] ?? {}).length,
           `${ws.slug}: no ${key} verses (empty or quarantined lane)`,
         ).toBeGreaterThan(0);
+      }
+
+      // 6. Arabic only: replace the imported English note drafts with Arabic text
+      // (see arabicNotes), through the same row PATCH the editor makes.
+      if (lang === "ar") {
+        const arabic = new Map(arabicNotes().map((n) => [n.id, n.note]));
+        for (const row of ch.tn as { id: string; version: number }[]) {
+          const note = arabic.get(row.id);
+          expect(note, `no Arabic text for note ${row.id}`).toBeTruthy();
+          const res = await ctx.patch(`/api/rows/tn/${row.id}?book=${GUIDE_BOOK}`, {
+            headers: { "x-csrf-token": await csrf(), "If-Match": String(row.version) },
+            data: { note },
+          });
+          expect(res.ok(), `Arabic note ${row.id}: ${res.status()} ${await res.text()}`).toBeTruthy();
+        }
       }
     } finally {
       await ctx.dispose();
