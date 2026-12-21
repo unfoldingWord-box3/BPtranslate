@@ -32,7 +32,7 @@ screenshots:
 ## See what people could not find in Help
 **Help searches that found nothing** lists what people typed in **Search help** when no guide article matched, with the most common first. Each row shows how many times it was searched, the guide language, and when it was last searched. Use it to see which topics the guide is missing.
 
-The list covers the last 90 days. Only the searched words, the guide language and the time are kept, never who searched. Older searches are deleted automatically every night. Questions typed in **Ask AI** are never in this list.
+The list shows up to 50 searches from the last 90 days. Only the searched words, the guide language and the time are kept, never who searched. Older searches are deleted automatically every night. Questions typed in **Ask AI** are never in this list.
 
 ## Cron schedule
 **Cron schedule** lists the automatic jobs, such as the nightly export and the AI job check. You cannot start or stop them here. They are shown for information, from the server configuration.

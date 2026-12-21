@@ -71,6 +71,13 @@ test("records a miss: normalized text, language and time, and nothing about the 
   assert.deepEqual(rows(), [{ id: 1, query: "export to pdf", lang: "en", created_at: NOW_S }]);
 });
 
+test("invisible direction marks are dropped, so repeats group and text can't be disguised", async () => {
+  const { send, rows } = setup();
+  await send("POST", { body: { query: "\u202Ezebra\u202C \u200Fpdf\u2069", lang: "en" } });
+  assert.deepEqual(rows().map((r) => r.query), ["zebra pdf"]);
+  assert.equal((await send("POST", { body: { query: "\u200F\u200F\u200F", lang: "en" } })).status, 400);
+});
+
 test("Arabic text is kept as typed (readable for the admin), and a viewer's search counts too", async () => {
   const { send, rows } = setup();
   assert.equal((await send("POST", { role: "viewer", body: { query: "طباعة ورقية", lang: "ar" } })).status, 200);

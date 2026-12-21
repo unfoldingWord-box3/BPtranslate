@@ -29,7 +29,8 @@ export function parseMiss(body: unknown): { query: string; lang: string } | stri
   if (typeof lang !== "string" || !Object.prototype.hasOwnProperty.call(HELP_KB, lang)) return "lang must be a guide language";
   if (typeof raw !== "string" || raw.length > MAX_MISS_CHARS) return `query must be a string of at most ${MAX_MISS_CHARS} characters`;
   // Only what groups repeats together; admins read this text, so no search folding.
-  const query = raw.normalize("NFC").replace(/\s+/g, " ").trim().toLowerCase();
+  // Invisible direction marks go: they split repeats and can disguise the text.
+  const query = raw.normalize("NFC").replace(/[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
   if (query.length < 2 || !/[\p{L}\p{N}]/u.test(query)) return "query must hold at least 2 characters and a letter or number";
   return { query, lang };
 }
