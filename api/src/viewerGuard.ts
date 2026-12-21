@@ -41,6 +41,8 @@ const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 //   rows in the shared DB; the chat itself only lets editors save)
 // - ask the help assistant (help/helpRoutes.ts — writes only the caller's own
 //   spend row; the admin-only PUT /api/help/settings is deliberately not here)
+// - report a help search that found nothing (help/helpMisses.ts — the words
+//   only, no user; capped per day)
 const VIEWER_WRITABLE: Array<{ method: string; pattern: RegExp }> = [
   { method: "PUT", pattern: /^\/api\/users\/me\/location$/ },
   { method: "POST", pattern: /^\/api\/workspaces\/[A-Za-z0-9._-]+$/ },
@@ -48,6 +50,7 @@ const VIEWER_WRITABLE: Array<{ method: string; pattern: RegExp }> = [
   { method: "POST", pattern: /^\/api\/chat-links\/code$/ },
   { method: "DELETE", pattern: /^\/api\/chat-links\/\d+$/ },
   { method: "POST", pattern: /^\/api\/help\/ask$/ },
+  { method: "POST", pattern: /^\/api\/help\/search-misses$/ },
 ];
 
 export function isViewerWritable(method: string, path: string): boolean {

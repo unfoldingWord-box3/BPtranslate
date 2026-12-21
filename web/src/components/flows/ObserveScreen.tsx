@@ -14,6 +14,8 @@
 //   - Cron schedule         -> static, from api/wrangler.toml's
 //     [env.production.triggers] crons list — labeled as configuration, not
 //     live data (there's no "list registered crons" endpoint)
+//   - Help searches that found nothing -> GET /api/help/search-misses
+//     (api.getHelpSearchMisses; searched words only, never who searched)
 //   - Spare workspace pool  -> GET  /api/workspaces/pool (super-admin only;
 //     a plain admin gets an honest 403, not an empty table)
 //
@@ -61,10 +63,11 @@ import {
   ApiError,
   type ContextExportStatus,
   type ExportSnapshot,
+  type HelpSearchMiss,
   type PipelineJobRow,
 } from "../../sync/api";
 import { getWorkspaceSlug } from "../../sync/workspace";
-import { formatTime } from "../../lib/formatDate";
+import { activeLocale, formatEpochSecondsDateTime, formatNumber, formatTime } from "../../lib/formatDate";
 
 export interface ObserveScreenProps extends FlowScreenContext {}
 
@@ -205,6 +208,87 @@ function Panel({ title, subtitle, action, children, foot }: {
         </Box>
       )}
     </Box>
+  );
+}
+
+function languageName(code: string): string {
+  try {
+    return new Intl.DisplayNames([activeLocale()], { type: "language" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+// Mounted only for admins (the screen returns early for everyone else).
+function HelpSearchMissesPanel() {
+  const { t } = useTranslation();
+  const [data, setData] = useState<{ misses: HelpSearchMiss[]; notMigrated: boolean } | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    api
+      .getHelpSearchMisses()
+      .then((r) => {
+        if (alive) setData(r);
+      })
+      .catch(() => {
+        if (alive) setFailed(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  return (
+    <Panel
+      title={t("moreTools.observe.helpMissesTitle")}
+      subtitle={t("moreTools.observe.helpMissesSub")}
+      foot={
+        <Typography variant="caption" color="text.secondary">
+          {t("moreTools.observe.helpMissesPrivacy")}
+        </Typography>
+      }
+    >
+      {failed ? (
+        <Alert severity="error">{t("moreTools.observe.helpMissesLoadFailed")}</Alert>
+      ) : data === null ? (
+        <Skeleton variant="rounded" height={80} />
+      ) : data.notMigrated ? (
+        <Alert severity="warning" variant="outlined">
+          {t("moreTools.observe.helpMissesNotMigrated")}
+        </Alert>
+      ) : data.misses.length === 0 ? (
+        <Typography variant="body2" color="text.secondary">
+          {t("moreTools.observe.helpMissesEmpty")}
+        </Typography>
+      ) : (
+        <Box sx={{ overflow: "auto", maxHeight: 420 }}>
+          <Table size="small">
+            <TableHead>
+              <TableRow>
+                <TableCell>{t("moreTools.observe.helpMissesColQuery")}</TableCell>
+                <TableCell>{t("moreTools.observe.helpMissesColCount")}</TableCell>
+                <TableCell>{t("moreTools.observe.helpMissesColLang")}</TableCell>
+                <TableCell>{t("moreTools.observe.helpMissesColLast")}</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {data.misses.map((m) => (
+                <TableRow key={`${m.lang}:${m.query}`}>
+                  <TableCell sx={{ minWidth: 160, overflowWrap: "anywhere" }}>
+                    <bdi dir="auto">{m.query}</bdi>
+                  </TableCell>
+                  <TableCell>{formatNumber(m.count)}</TableCell>
+                  <TableCell>{languageName(m.lang)}</TableCell>
+                  <TableCell>{formatEpochSecondsDateTime(m.lastAt)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Box>
+      )}
+    </Panel>
   );
 }
 
@@ -617,6 +701,8 @@ export default function ObserveScreen({ role, me, onNavigate }: ObserveScreenPro
             )}
           </Panel>
         </Box>
+
+        <HelpSearchMissesPanel />
 
         {/* Cron schedule — static configuration, not live data */}
         <Panel

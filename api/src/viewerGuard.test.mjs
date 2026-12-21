@@ -126,6 +126,7 @@ console.log("[isViewerWritable] exact method+path matches for self-scoped writes
   assert(isViewerWritable("POST", "/api/alerts/7/dismiss"), "alert dismiss self-scoped");
   assert(isViewerWritable("POST", "/api/chat-links/code"), "own chat link code self-scoped");
   assert(isViewerWritable("DELETE", "/api/chat-links/12"), "revoking own chat link self-scoped");
+  assert(isViewerWritable("POST", "/api/help/search-misses"), "a help search that found nothing names no user");
   // Exact-match policy: same prefixes, different endpoints must fail CLOSED.
   assert(!isViewerWritable("POST", "/api/users/me/location"), "wrong method on location blocked");
   assert(!isViewerWritable("DELETE", "/api/users/me/everything"), "future /users/me route blocked");

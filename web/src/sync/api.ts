@@ -1409,6 +1409,15 @@ export interface HelpAskErrorBody {
   remainingUsd?: number;
 }
 
+/** One line of the admin list of Help searches that found nothing (#547). */
+export interface HelpSearchMiss {
+  query: string;
+  lang: string;
+  count: number;
+  /** Unix seconds. */
+  lastAt: number;
+}
+
 export interface AssistantStatus {
   enabled: boolean;
   configured: boolean;
@@ -2690,6 +2699,19 @@ export const api = {
       method: "PUT",
       body: JSON.stringify({ enabled }),
     }),
+  getHelpSearchMisses: () =>
+    request<{ misses: HelpSearchMiss[]; notMigrated: boolean }>(`/api/help/search-misses`),
+  // Fire and forget. Deliberately not request(): its failure handling (session
+  // banner, workspace-mismatch reload) would disturb the open Help panel, and a
+  // lost record doesn't matter.
+  recordHelpSearchMiss: (query: string, lang: string): void => {
+    void fetch(`/api/help/search-misses`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json", "X-CSRF-Token": getCsrfToken() ?? "", "X-Workspace": getWorkspaceSlug() },
+      body: JSON.stringify({ query, lang }),
+    }).catch(() => {});
+  },
   // ── In-app assistant chat (api/src/assistant) ──
   getAssistantStatus: (lang?: string) =>
     request<AssistantStatus>(`/api/assistant/status${lang ? `?lang=${encodeURIComponent(lang)}` : ""}`),

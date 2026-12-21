@@ -30,6 +30,8 @@ import { UiLangContext } from "../i18n/UiLangContext";
 import helpIndexJson from "./helpIndex.generated.json";
 import { articleForRoute, articlesFor, type HelpIndex } from "./guideMap";
 import { searchHelp } from "./search";
+import { createMissRecorder } from "./missRecorder";
+import { api } from "../sync/api";
 import AskAi from "./AskAi";
 
 const helpIndex = helpIndexJson as unknown as HelpIndex;
@@ -70,6 +72,7 @@ export default function HelpDrawer({ open, openSeq, routeKey, initialArticle, on
   // No guide in this UI language: the articles are the English fallback, so
   // keep them LTR even when the surrounding UI is RTL.
   const englishFallback = !helpIndex.langs[lang];
+  const guideLang = englishFallback ? "en" : lang;
   const [query, setQuery] = useState("");
   const [articleId, setArticleId] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -94,6 +97,15 @@ export default function HelpDrawer({ open, openSeq, routeKey, initialArticle, on
   // A 0-1 character query is treated as empty: keep showing the article / TOC.
   const trimmed = query.trim().length < 2 ? "" : query.trim();
   const hits = useMemo(() => (trimmed ? searchHelp(articles, trimmed) : []), [articles, trimmed]);
+  // Searches that find nothing are kept for 90 days, without the user's name (#547).
+  const [misses] = useState(() => createMissRecorder(api.recordHelpSearchMiss));
+  useEffect(() => {
+    if (open) misses.reset();
+  }, [misses, open, openSeq]);
+  useEffect(
+    () => (open ? misses.watch(query, hits.length, guideLang) : undefined),
+    [misses, open, query, hits, guideLang],
+  );
   const general = articles.filter((a) => !(a.roles.length === 1 && a.roles[0] === "admin"));
   const adminOnly = articles.filter((a) => a.roles.length === 1 && a.roles[0] === "admin");
 

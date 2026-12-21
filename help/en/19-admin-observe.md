@@ -3,12 +3,12 @@ id: admin-observe
 title: Observing exports and service health (admin)
 routes: [observe]
 roles: [admin]
-keywords: [observe, health, status, export, nightly, cron, schedule, context pack, pipeline, monitoring, spare workspace pool, check now, dashboard]
+keywords: [observe, health, status, export, nightly, cron, schedule, context pack, pipeline, monitoring, spare workspace pool, check now, dashboard, help searches, missing topics]
 screenshots:
   - admin-observe-1 #/admin/observe
 ---
 
-**Observe** is a read-only dashboard for the technical side of the project: nightly exports, AI jobs, service health and the context pack. Only an admin can open it. Use it to check that things are working. It does not change your translation.
+**Observe** is a read-only dashboard for the technical side of the project: nightly exports, AI jobs, service health, the context pack, and Help searches that found nothing. Only an admin can open it. Use it to check that things are working. It does not change your translation.
 
 ![The Observe page with its status tiles](../screenshots/en/admin-observe-1.png)
 
@@ -28,6 +28,11 @@ screenshots:
 
 ## Read the context pack status
 **Context pack status** shows whether the pack is ready, when it finished, and how many terms and examples it holds. If it says **Last run failed** or **Never generated**, open Style and export it again (see [Style](#help:admin-style)).
+
+## See what people could not find in Help
+**Help searches that found nothing** lists what people typed in **Search help** when no guide article matched, with the most common first. Each row shows how many times it was searched, the guide language, and when it was last searched. Use it to see which topics the guide is missing.
+
+The list covers the last 90 days. Only the searched words, the guide language and the time are kept, never who searched. Older searches are deleted automatically every night. Questions typed in **Ask AI** are never in this list.
 
 ## Cron schedule
 **Cron schedule** lists the automatic jobs, such as the nightly export and the AI job check. You cannot start or stop them here. They are shown for information, from the server configuration.
