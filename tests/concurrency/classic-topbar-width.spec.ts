@@ -293,14 +293,19 @@ for (const uiLang of ["en", "ar"] as const) {
         await expect(menu, `${name} stays closed`).toHaveCount(0);
       }
 
-      // The run's confirm dialog, opened from the AI menu.
-      await menus[1].button.click();
-      await menus[1].item.click();
+      // The run's confirm dialog and the import dialog, opened from the AI menu.
       const dialog = page.getByRole("dialog");
-      await expect(dialog).toBeVisible();
-      for (const width of [390, 700]) {
-        await resize(width);
-        await expect(dialog, `confirm dialog at ${width}px`).toBeVisible();
+      const importItem = page.getByRole("menuitem").filter({ has: page.getByTestId("CloudDownloadIcon") });
+      for (const [name, item] of [["confirm", menus[1].item], ["import", importItem]] as const) {
+        await menus[1].button.click();
+        await item.click();
+        await expect(dialog).toBeVisible();
+        for (const width of [390, 700]) {
+          await resize(width);
+          await expect(dialog, `${name} dialog at ${width}px`).toBeVisible();
+        }
+        await page.keyboard.press("Escape");
+        await expect(dialog).toHaveCount(0);
       }
     } finally {
       await context.close();
