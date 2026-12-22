@@ -681,7 +681,7 @@ export function NotesRapidCheck(props: NotesRapidCheckProps) {
                       </Typography>
                     </Box>
                     <Typography component="span" title={r.typeSlug ?? undefined} sx={{ fontSize: "0.75rem", fontWeight: 600, lineHeight: 1.25 }}>
-                      {r.typeLabel ?? "—"}
+                      {r.typeLabel ? <bdi dir="ltr">{r.typeLabel}</bdi> : "—"}
                     </Typography>
                   </Box>
 

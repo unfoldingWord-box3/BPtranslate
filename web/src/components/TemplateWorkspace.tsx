@@ -370,7 +370,7 @@ export function TemplateWorkspace({ templateId, onNavigate, onBack }: Props) {
                             whiteSpace: "nowrap",
                           }}
                         >
-                          {templateSupportLabel(u.support_ref, t)}
+                          <bdi>{templateSupportLabel(u.support_ref, t)}</bdi>
                         </Typography>
                       </Box>
                       {u.stale_source === 1 && (
@@ -682,7 +682,7 @@ function TemplateEditor({ templateId, direction, onServerChange }: EditorProps) 
           {unit.template_id}
         </Typography>
         <Chip
-          label={templateSupportLabel(unit.support_ref, t)}
+          label={<bdi>{templateSupportLabel(unit.support_ref, t)}</bdi>}
           size="small"
           variant="outlined"
           sx={{ height: 20, fontFamily: "monospace" }}

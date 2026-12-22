@@ -337,7 +337,7 @@ export default function CurateScreen({ role, templateId }: CurateScreenProps) {
                         letterSpacing: "0.08em",
                       }}
                     >
-                      {templateSupportLabel(supportRef, t)}
+                      <bdi>{templateSupportLabel(supportRef, t)}</bdi>
                     </Typography>
                     {rows.map((u) => {
                       const selected = u.template_id === templateId;

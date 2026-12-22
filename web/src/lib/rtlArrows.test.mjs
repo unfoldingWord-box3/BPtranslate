@@ -1,4 +1,4 @@
-// Guards for the Arabic interface on the flows screens, admin desk and classic screens (#965, #973, #974):
+// Guards for the Arabic interface on the flows screens, admin desk and classic screens (#965, #973, #974, #988):
 // "back" and "next" arrows mirror, text that can be in another language than the
 // interface sets its own direction, and Observe never shows a raw status code.
 
@@ -105,6 +105,39 @@ test("the note type chips read left to right in a right-to-left interface", () =
     assert.equal(before.length, 1, `Parser rot: ${expr} in ${file}`);
     const tag = before[0].slice(before[0].lastIndexOf("<Box"));
     assert.match(tag, /dir="ltr"/, `the type chip in ${file} needs dir="ltr", or $abc shows as abc$`);
+  }
+});
+
+test("support references and note types read left to right in a right-to-left interface", () => {
+  // Each of these showed $abc as abc$ in the Arabic interface (#988).
+  for (const [file, expr] of [
+    ["flows/ReviewSourceStrip.tsx", "{supportReference}"],
+    ["flows/ReviewRail.tsx", "{o.label}"],
+    ["flows/TranslateNotesScreen.tsx", "{o.label}"],
+    ["flows/NotesRapidCheck.tsx", "{r.typeLabel}"],
+    ["flows/StyleScreen.tsx", "{ex.support_reference}"],
+    ["PreferencesWorkspace.tsx", "{ex.support_reference}"],
+    // The classic note card's picker: its chip and its options.
+    ["CatalogPicker.tsx", "{shown}"],
+    ["CatalogPicker.tsx", "{display ? display(opt) : opt}"],
+  ]) {
+    const src = read(`web/src/components/${file}`);
+    const isolated = src.split(`<bdi dir="ltr">${expr}</bdi>`).length - 1;
+    assert.equal(isolated, 1, `${expr} in ${file} needs <bdi dir="ltr">, or $abc shows as abc$`);
+  }
+  // The filters' menu items are flex rows, which drop a space between children.
+  for (const file of ["ReviewRail.tsx", "TranslateNotesScreen.tsx"]) {
+    assert.match(read(`${FLOWS}/${file}`), /<span>\s*<bdi dir="ltr">\{o\.label\}<\/bdi> \(\{o\.count\}\)\s*<\/span>/);
+  }
+  // The picker's text box, while it holds a value: its placeholder is translated.
+  assert.match(read("web/src/components/CatalogPicker.tsx"), /dir: params\.inputProps\.value \? "ltr" : undefined/);
+  // Inside a sentence, where there is no element to set a direction on.
+  assert.match(read(`${FLOWS}/TranslateNotesScreen.tsx`), /typeFilter \? isolate\(typeLabelOf\(typeFilter\)\) : null/);
+  assert.match(read("web/src/components/NoteCard.tsx"), /noTemplateFor", \{ ref: isolate\(shortSupport\(supportRef\)\)/);
+  // A template's label is a support reference or the translated "(built-in)", so its direction follows the text.
+  for (const [file, count] of [["flows/CurateScreen.tsx", 1], ["TemplateWorkspace.tsx", 2]]) {
+    const labels = read(`web/src/components/${file}`).match(/<bdi>\{templateSupportLabel\([^}]*\)\}<\/bdi>/g) ?? [];
+    assert.equal(labels.length, count, `the template labels in ${file} need <bdi>`);
   }
 });
 

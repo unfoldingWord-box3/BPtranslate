@@ -106,7 +106,8 @@ export function ReviewSourceStrip({
           color="text.secondary"
           sx={{ fontWeight: 700, mt: 0.75 }}
         >
-          {supportReference}
+          {/* Left to right in every interface: $abc would show as abc$. */}
+          <bdi dir="ltr">{supportReference}</bdi>
         </Typography>
       )}
     </Box>

@@ -63,8 +63,9 @@ async function openClassic(browser: Browser, uiLang: "en" | "ar", width: number,
   // While the chapter loads, Shell shows a shorter bar without the Import
   // button (the AI button of a source project, which global-setup seeds).
   const bar = account.locator("xpath=..");
+  const aiIcon = bar.getByTestId(translation ? "AutoAwesomeIcon" : "CloudDownloadIcon");
   // On a phone that button is inside More, so wait for the scripture toolbar.
-  if (width >= 600) await expect(bar.getByTestId("CloudDownloadIcon")).toBeVisible({ timeout: 15_000 });
+  if (width >= 600) await expect(aiIcon).toBeVisible({ timeout: 15_000 });
   else await expect(page.getByText(TEXT[uiLang].goToActive, { exact: true })).toBeVisible({ timeout: 15_000 });
   return { context, page, account, bar };
 }
@@ -230,6 +231,82 @@ for (const uiLang of ["en", "ar"] as const) {
       await page.keyboard.press("Escape");
       await context.setOffline(false);
       await expect(status(text.saved)).toBeVisible();
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+// Shrinking the window takes the Layouts and AI buttons off the bar (#988). A
+// menu left open then hung from a button that was gone, in the corner of the
+// window, so it closes with its button. A dialog it opened stays.
+for (const uiLang of ["en", "ar"] as const) {
+  const text = TEXT[uiLang];
+
+  test(`classic top bar closes Layouts and the AI menu when their buttons leave the bar (${uiLang})`, async ({ browser }) => {
+    test.setTimeout(90_000);
+    const { context, page, bar } = await openClassic(browser, uiLang, 700, false, true);
+    try {
+      const menu = page.getByRole("menu");
+      const more = bar.getByRole("button", { name: text.more, exact: true });
+      const resize = async (width: number) => {
+        await page.setViewportSize({ width, height: 800 });
+        // Past the menu's own reposition delay and its closing animation.
+        await page.waitForTimeout(700);
+      };
+      const menus = [
+        {
+          name: "Layouts",
+          button: bar.getByRole("button", { name: text.layouts, exact: true }),
+          inMore: page.getByRole("menuitem", { name: text.layouts, exact: true }),
+          item: page.getByRole("menuitem", { name: text.classic, exact: true }),
+        },
+        {
+          name: "AI menu",
+          button: bar.locator("button", { has: page.getByTestId("AutoAwesomeIcon") }),
+          inMore: page.getByTestId("more-pipeline"),
+          item: page.getByRole("menuitem", { name: text.aiItem }).first(),
+        },
+      ];
+      for (const { name, button, inMore, item } of menus) {
+        await button.click();
+        await expect(item).toBeVisible();
+        // The status label goes at this width; the buttons stay.
+        await resize(620);
+        await expectOnScreen(item, 620, `${name} while its button stays`);
+        await resize(390);
+        await expect(menu, `${name} closes with its button`).toHaveCount(0);
+
+        await more.click();
+        await inMore.click();
+        await expectOnScreen(item, 390, `${name} opened from More`);
+        // More stays on the bar, so what hangs from it stays open.
+        await resize(500);
+        await expectOnScreen(item, 500, `${name} from More, still a phone`);
+        await resize(700);
+        await expectOnScreen(item, 700, `${name} from More, buttons back on the bar`);
+        await page.keyboard.press("Escape");
+        await expect(menu).toHaveCount(0);
+        // Closed for good: going through the phone width again reopens nothing.
+        await resize(390);
+        await resize(700);
+        await expect(menu, `${name} stays closed`).toHaveCount(0);
+      }
+
+      // The run's confirm dialog and the import dialog, opened from the AI menu.
+      const dialog = page.getByRole("dialog");
+      const importItem = page.getByRole("menuitem").filter({ has: page.getByTestId("CloudDownloadIcon") });
+      for (const [name, item] of [["confirm", menus[1].item], ["import", importItem]] as const) {
+        await menus[1].button.click();
+        await item.click();
+        await expect(dialog).toBeVisible();
+        for (const width of [390, 700]) {
+          await resize(width);
+          await expect(dialog, `${name} dialog at ${width}px`).toBeVisible();
+        }
+        await page.keyboard.press("Escape");
+        await expect(dialog).toHaveCount(0);
+      }
     } finally {
       await context.close();
     }

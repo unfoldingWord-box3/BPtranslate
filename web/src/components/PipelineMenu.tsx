@@ -150,6 +150,13 @@ export function PipelineMenu({ book, chapter, onMessage, onImported, renderTrigg
     (anchor: HTMLElement) => (trigger.kind === "import" ? setImportOpen(true) : setAnchorEl(anchor)),
     [trigger.kind],
   );
+  // The menu closes when the default button leaves: the classic top bar moves
+  // it into More on a phone, and with nothing to hang from the menu would jump
+  // to the corner of the window (#988). The dialogs stay open. Not for a custom
+  // trigger, whose host owns the anchor.
+  const closeWithButton = useCallback((button: HTMLButtonElement | null) => {
+    if (!button) setAnchorEl(null);
+  }, []);
   const [aquiferBusy, setAquiferBusy] = useState(false);
   const canPullAquifer = isAdmin() && isTranslationProject(projectConfig);
   // Admin-only, translation projects only: wipe this book's notes/questions and
@@ -368,6 +375,7 @@ export function PipelineMenu({ book, chapter, onMessage, onImported, renderTrigg
         renderTrigger(openTrigger)
       ) : (
         <Button
+          ref={closeWithButton}
           size="small"
           variant="outlined"
           startIcon={

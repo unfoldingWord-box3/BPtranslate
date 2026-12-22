@@ -331,7 +331,10 @@ export function ReviewRail({
             <MenuItem value="all">{t("flowReview.rail.typeAll")}</MenuItem>
             {typeOptions.map((o) => (
               <MenuItem key={o.slug} value={o.slug} title={o.slug}>
-                {o.label} ({o.count})
+                {/* One child: the menu item is a flex row, which drops the space. */}
+                <span>
+                  <bdi dir="ltr">{o.label}</bdi> ({o.count})
+                </span>
               </MenuItem>
             ))}
           </Select>
