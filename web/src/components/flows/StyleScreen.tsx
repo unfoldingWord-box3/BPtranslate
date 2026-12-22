@@ -121,7 +121,6 @@ function Panel({
   headerExtra,
   footState,
   footActions,
-  flush,
   children,
 }: {
   id: SectionKey;
@@ -130,7 +129,6 @@ function Panel({
   headerExtra?: ReactNode;
   footState?: ReactNode;
   footActions?: ReactNode;
-  flush?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -159,7 +157,7 @@ function Panel({
           {intro}
         </Typography>
       </Box>
-      <Box sx={{ p: flush ? 0 : 2 }}>{children}</Box>
+      <Box sx={{ p: 2 }}>{children}</Box>
       {(footState || footActions) && (
         <Stack
           direction="row"
@@ -768,9 +766,8 @@ export default function StyleScreen({ role, me }: StyleScreenProps) {
                   id="terminology"
                   title={t("moreTools.style.sectionTerminology")}
                   intro={t("moreTools.style.terminologyIntro")}
-                  flush
                 >
-                  <TerminologySection direction={cfg?.direction ?? "ltr"} />
+                  <TerminologySection direction={cfg?.direction ?? "ltr"} heading={false} />
                 </Panel>
                 <ExamplesPanel enabled={memoryAvailable} status={exportStatusState.status} />
                 {/* #815: memoryAvailable already implies admin, which the

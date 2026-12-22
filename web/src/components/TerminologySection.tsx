@@ -111,7 +111,14 @@ function isDuplicateTermError(e: unknown, codelessCountsAsDuplicate = false): bo
   return code === "duplicate_term";
 }
 
-export function TerminologySection({ direction }: { direction: "ltr" | "rtl" }) {
+// `heading` is false where the host already renders a title (the desk Panel).
+export function TerminologySection({
+  direction,
+  heading = true,
+}: {
+  direction: "ltr" | "rtl";
+  heading?: boolean;
+}) {
   const { t } = useTranslation();
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [query, setQuery] = useState("");
@@ -180,8 +187,8 @@ export function TerminologySection({ direction }: { direction: "ltr" | "rtl" }) 
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={1}>
-        <Typography variant="h6">{t("preferences.section.terminology")}</Typography>
+      <Stack direction="row" alignItems="center" justifyContent={heading ? "space-between" : "flex-end"} flexWrap="wrap" gap={1}>
+        {heading && <Typography variant="h6">{t("preferences.section.terminology")}</Typography>}
         <Stack direction="row" spacing={1}>
           <Button size="small" startIcon={<UploadIcon />} onClick={() => setImportOpen((v) => !v)}>
             {t("preferences.import")}

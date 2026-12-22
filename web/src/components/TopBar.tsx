@@ -4,8 +4,8 @@
 // Status indicator, the primary AI action, a "More" menu (content / resources
 // / view settings), and an Account menu (identity, mode, org, preferences,
 // sign out). The bar never wraps — a ResizeObserver on the bar's own width
-// (not the viewport) hides the "go to ref" field and control labels below
-// ~820px, matching the design's CSS container-query behavior. See
+// (not the viewport) hides the "go to ref" field and control labels when the
+// row would not fit (see NARROW_BREAKPOINT_PX). See
 // design_handoff_topbar/README.md (bundled with the originating design doc)
 // for the full spec.
 
@@ -308,11 +308,16 @@ function LayoutSwitcher({
   );
 }
 
-// The bar collapses (never wraps) below this width. Matches the design's
-// `@container (max-width: 820px)` breakpoint, measured against the bar's own
-// width via ResizeObserver rather than the viewport — the rail can eat space
-// independent of window size.
+// The bar collapses (never wraps) below this width, measured against the bar's
+// own content width via ResizeObserver rather than the viewport — the rail can
+// eat space independent of window size. 820 is the design's
+// `@container (max-width: 820px)` value and suits the bar without navigation.
 const NARROW_BREAKPOINT_PX = 820;
+// With the navigation cluster every item keeps its full width, and the row needs
+// up to 1005px (Arabic, source project; measured over the 14 languages). Below
+// that the account button, last in the row, was pushed off the screen (#969).
+// The rest is room for a longer status label ("1 unsaved").
+const NARROW_BREAKPOINT_WITH_NAV_PX = 1040;
 
 function useContainerNarrow(breakpointPx: number) {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -419,7 +424,9 @@ export function TopBar({
   const [logosVisible, setLogosVisible] = useLogosSyncVisible();
   const projectConfig = useProjectConfig();
   const showArticles = isTranslationProject(projectConfig);
-  const [containerRef, isNarrow] = useContainerNarrow(NARROW_BREAKPOINT_PX);
+  const [containerRef, isNarrow] = useContainerNarrow(
+    showNavigation ? NARROW_BREAKPOINT_WITH_NAV_PX : NARROW_BREAKPOINT_PX,
+  );
 
   // Editor/Translator mode: an admin gets an interactive toggle, everyone else
   // a read-only indicator. `isTranslationProject` already reads cfg.mode, so the
@@ -801,7 +808,12 @@ export function TopBar({
                   </InputAdornment>
                 ),
               }}
-              sx={{ width: 170, flexShrink: 0 }}
+              // The hint uses the interface font: monospace is too wide for it.
+              sx={{
+                width: 170,
+                flexShrink: 0,
+                "& input::placeholder": { fontFamily: (theme) => theme.typography.fontFamily },
+              }}
             />
           </Tooltip>
         )}

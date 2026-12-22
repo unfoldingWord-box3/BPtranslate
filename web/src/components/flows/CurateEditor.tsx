@@ -395,7 +395,8 @@ export function CurateEditor({
                 p: 2,
                 borderInlineEnd: { md: "1px solid" },
                 borderBottom: { xs: "1px solid", md: "none" },
-                borderColor: "divider",
+                // Per breakpoint: a plain value is reset by the md border shorthand.
+                borderColor: { xs: "divider", md: "divider" },
                 bgcolor: (t) => alpha(t.palette.text.primary, 0.02),
               }}
             >
