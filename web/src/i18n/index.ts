@@ -88,6 +88,12 @@ void i18n.use(initReactI18next).init({
   interpolation: {
     // React already escapes; double-escaping corrupts Arabic quotes.
     escapeValue: false,
+    // Turn off $t(nesting), which no string here uses. i18next looks for it in
+    // the finished sentence, and stored text with an unclosed "$t(" and a long
+    // word froze the page (#985). "(?!)" is a pattern that never matches; it is
+    // only read when nestingPrefix is empty.
+    nestingPrefix: "",
+    nestingPrefixEscaped: "(?!)",
   },
   returnEmptyString: false,
   react: {

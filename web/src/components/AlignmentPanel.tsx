@@ -998,7 +998,7 @@ export const AlignmentPanel = forwardRef<AlignmentPanelHandle, Props>(
               hctx={hctx}
               targetDir={targetDir}
             />
-            <SectionHeader count={displayGroups.length} />
+            <SectionHeader count={displayGroups.length} book={book} />
             <Box
               sx={{
                 flex: 1,
@@ -1038,6 +1038,7 @@ export const AlignmentPanel = forwardRef<AlignmentPanelHandle, Props>(
             </Box>
             </TargetDirectionGate>
             <ActionBar
+              book={book}
               dirty={dirty}
               ghostCount={ghostByGroup.size}
               onAcceptAll={handleAcceptAllGhosts}
@@ -1342,8 +1343,9 @@ function InventoryStrip({
 }
 
 // ─── Section header above cards ────────────────────────────────────────
-function SectionHeader({ count }: { count: number }) {
+function SectionHeader({ count, book }: { count: number; book: string }) {
   const { t } = useTranslation();
+  const sourceContext = isHebrewBook(book) ? undefined : "greek";
   return (
     <Stack
       direction="row"
@@ -1369,7 +1371,7 @@ function SectionHeader({ count }: { count: number }) {
         variant="caption"
         sx={{ color: "text.disabled", fontSize: 10.5 }}
       >
-        {t("aligner.dragHint")}
+        {t("aligner.dragHint", { context: sourceContext })}
       </Typography>
     </Stack>
   );
@@ -1377,6 +1379,7 @@ function SectionHeader({ count }: { count: number }) {
 
 // ─── Action bar ────────────────────────────────────────────────────────
 function ActionBar({
+  book,
   dirty,
   ghostCount,
   onAcceptAll,
@@ -1390,6 +1393,7 @@ function ActionBar({
   version,
   onOpenHistory,
 }: {
+  book: string;
   dirty: boolean;
   ghostCount: number;
   onAcceptAll: () => void;
@@ -1406,6 +1410,7 @@ function ActionBar({
   const { t } = useTranslation();
   const projectConfig = useProjectConfig();
   const versionDisplay = versionLabel(projectConfig, bibleVersion);
+  const sourceContext = isHebrewBook(book) ? undefined : "greek";
   return (
     <Stack
       direction="row"
@@ -1452,7 +1457,7 @@ function ActionBar({
         </Tooltip>
       )}
       {onOpenDual && (
-        <Tooltip title={t("aligner.openDualTooltip", { left: versionLabel(projectConfig, "ULT"), right: versionLabel(projectConfig, "UST") })}>
+        <Tooltip title={t("aligner.openDualTooltip", { context: sourceContext, left: versionLabel(projectConfig, "ULT"), right: versionLabel(projectConfig, "UST") })}>
           <Button
             size="small"
             onClick={onOpenDual}

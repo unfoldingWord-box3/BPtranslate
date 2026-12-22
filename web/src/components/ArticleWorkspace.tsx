@@ -109,6 +109,7 @@ export function ArticleWorkspace({ resource, articleId, onNavigate, onBack }: Pr
   const cfg = useProjectConfig();
   const isTranslation = isTranslationProject(cfg);
   const theme = useTheme();
+  const chevronFlip = theme.direction === "rtl" ? { transform: "scaleX(-1)" } : undefined;
   const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
   // Compact whenever an article is open at the width where the editor's
   // source|target split is active — that's when the full 280px rail crowds
@@ -263,7 +264,7 @@ export function ArticleWorkspace({ resource, articleId, onNavigate, onBack }: Pr
           </Tooltip>
           <Tooltip title={t("articles.backToScripture")}>
             <IconButton size="small" onClick={onBack}>
-              <ArrowBackIcon fontSize="small" />
+              <ArrowBackIcon fontSize="small" sx={chevronFlip} />
             </IconButton>
           </Tooltip>
         </Box>
@@ -283,7 +284,7 @@ export function ArticleWorkspace({ resource, articleId, onNavigate, onBack }: Pr
           <Stack direction="row" alignItems="center" spacing={0.5}>
             <Tooltip title={t("articles.backToScripture")}>
               <IconButton size="small" onClick={onBack} sx={{ ml: -0.5 }}>
-                <ArrowBackIcon fontSize="small" />
+                <ArrowBackIcon fontSize="small" sx={chevronFlip} />
               </IconButton>
             </Tooltip>
             <Typography variant="subtitle2" sx={{ fontWeight: 700, flex: 1 }}>
@@ -291,7 +292,7 @@ export function ArticleWorkspace({ resource, articleId, onNavigate, onBack }: Pr
             </Typography>
             <Tooltip title={t("articles.hideList")}>
               <IconButton size="small" onClick={() => setRailCollapsed(true)}>
-                <MenuOpenIcon fontSize="small" />
+                <MenuOpenIcon fontSize="small" sx={chevronFlip} />
               </IconButton>
             </Tooltip>
           </Stack>

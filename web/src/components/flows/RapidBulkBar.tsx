@@ -7,6 +7,7 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
+import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import CheckIcon from "@mui/icons-material/Check";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
@@ -101,16 +102,20 @@ export function RapidBulkBar({
         >
           {t("flowTranslate.rapid.bulk.approve")}
         </Button>
-        <Button
-          variant="outlined"
-          disabled={disabled || redoBlocked != null}
-          title={redoBlocked ?? t("flowTranslate.rapid.bulk.redoTitle")}
-          onClick={onRedo}
-          startIcon={<AutoAwesomeIcon />}
-          sx={{ minHeight: 36, borderRadius: "12px", fontWeight: 700 }}
-        >
-          {t("flowTranslate.rapid.bulk.redo")}
-        </Button>
+        <Tooltip title={redoBlocked ?? ""}>
+          <span style={{ display: "flex" }}>
+            <Button
+              variant="outlined"
+              disabled={disabled || redoBlocked != null}
+              title={redoBlocked ?? t("flowTranslate.rapid.bulk.redoTitle")}
+              onClick={onRedo}
+              startIcon={<AutoAwesomeIcon />}
+              sx={{ minHeight: 36, borderRadius: "12px", fontWeight: 700 }}
+            >
+              {t("flowTranslate.rapid.bulk.redo")}
+            </Button>
+          </span>
+        </Tooltip>
         <Button
           disabled={disabled}
           onClick={onNotNeeded}

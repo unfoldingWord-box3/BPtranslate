@@ -59,6 +59,8 @@
     "backToScripture": "Back to scripture",
     "searchPlaceholder": "Search templates",
     "untyped": "Other",
+    "builtIn": "(built-in)",
+    "quickFill": "quick-fill",
     "unsavedDraft": "Unsaved changes",
     "staleDraft": "This template changed on the server while you had unsaved text. Your text was restored — review it before saving.",
     "staleSource": "The English source changed — review the translation.",
@@ -203,6 +205,14 @@
     "mode": {
       "editor": "Editor",
       "translator": "Translator"
+    },
+    "lint": {
+      "tooltip_one": "{{count}} issue to clean up in {{book}}{{integrity}} — click to review",
+      "tooltip_other": "{{count}} issues to clean up in {{book}}{{integrity}} — click to review",
+      "menuTitle": "{{book}} — issues to clean up",
+      "needDecision_one": "{{count}} needs a decision",
+      "needDecision_other": "{{count}} need a decision",
+      "integrity": "{{n}} integrity"
     },
     "status": {
       "title": "Status",
@@ -1239,19 +1249,21 @@
     "noWordsInVerse": "no words in verse",
     "dragToResize": "drag to resize",
     "groups": "Groups · {{count}}",
-    "dragHint": "drag chips · dbl-click Hebrew to split · dbl-click English to unalign",
+    "dragHint": "drag chips · dbl-click Hebrew to split · dbl-click an aligned word to unalign",
+    "dragHint_greek": "drag chips · dbl-click Greek to split · dbl-click an aligned word to unalign",
     "editing": "editing {{version}}",
     "versionHistory": "version history — view or restore an earlier alignment",
     "versionChip": "v{{version}}",
     "openDualTooltip": "open {{left}} + {{right}} side by side (aligned to the same Hebrew)",
+    "openDualTooltip_greek": "open {{left}} + {{right}} side by side (aligned to the same Greek)",
     "sideBySide": "⇄ Side-by-side",
     "acceptSuggestions_one": "✓ accept {{count}} suggestion",
     "acceptSuggestions_other": "✓ accept {{count}} suggestions",
     "clear": "Clear",
     "reset": "Reset",
     "saveVersion": "Save {{version}}",
-    "clearGroupTooltip": "clear this group (send English back to the word bank, split compound source)",
-    "dropEnglishHere": "drop English here",
+    "clearGroupTooltip": "clear this group (send its words back to the word bank, split compound source)",
+    "dropEnglishHere": "drop words here",
     "mergeCardTooltip": "drag onto another card to merge the two groups",
     "mergeIntoGroup": "⤵ merge into this group",
     "doubleClickSplit": "double-click to split out of compound",
@@ -1260,8 +1272,11 @@
     "ghostTooltip": "suggested · {{src}} · {{pct}}% — click to accept, × to dismiss",
     "alignSideBySide": "Align side by side",
     "dualSubtitle": "{{left}} ↔ {{right}} · both aligned to {{source}} · hover Hebrew to bridge",
+    "dualSubtitle_greek": "{{left}} ↔ {{right}} · both aligned to {{source}} · hover Greek to bridge",
     "hebrewInfoTooltip": "show the Hebrew lexicon tooltip on hover — turn off to see only what's aligned, without the popup covering the panels",
+    "hebrewInfoTooltip_greek": "show the Greek lexicon tooltip on hover — turn off to see only what's aligned, without the popup covering the panels",
     "hebrewInfo": "Hebrew info",
+    "hebrewInfo_greek": "Greek info",
     "previousVerse": "previous verse",
     "nextVerse": "next verse",
     "close": "close",
@@ -1997,6 +2012,29 @@
       }
     }
   },
+  "lintFindings": {
+    "check": {
+      "reference": "6. Reference",
+      "supportReference": "7. SupportReference",
+      "pairedBracket": "13. Paired Square Bracket",
+      "alternateLabel": "12. Alternate translation Label",
+      "adaptedNote": "Adapted note — verify",
+      "footnote": "6. Footnote Syntax",
+      "gluedAlignment": "Glued alignment"
+    },
+    "message": {
+      "bracketCloseUnmatched": "Closing bracket '{{token}}' at character {{pos}} has no matching opening bracket.",
+      "bracketOpenUnmatched": "Opening bracket '{{token}}' at character {{pos}} has no matching closing bracket.",
+      "bracketSizeMismatch": "Opening bracket '{{open}}' at character {{openPos}} is closed by '{{close}}' at character {{closePos}}; bracket sizes must match.",
+      "altLabelNoPunctuation": "An 'Alternate translation' label has no sentence punctuation before it.",
+      "referenceFormat": "Reference '{{ref}}' is not a valid format.",
+      "supportReferenceFormat": "SupportReference '{{link}}' is not a valid rc:// link.",
+      "adaptedNote": "Adapted from a parallel passage — verify the Hebrew quote and wording.",
+      "footnoteUnclosed": "{{n}} unclosed footnote(s) (\\f without \\f*).",
+      "footnoteExtraClose": "{{n}} extra footnote close(s) (\\f* without \\f).",
+      "gluedAlignment": "alignment milestone x-content spans a maqqef/minus (two source words glued into one)."
+    }
+  },
   "flowBooks": {
     "title": "Books",
     "subFallback": "Import and manage books",
@@ -2495,7 +2533,10 @@
         "success": "Ready",
         "never": "Never generated",
         "failed": "Last run failed",
-        "shrinkRefused": "Refused (shrink guard)"
+        "shrinkRefused": "Refused (shrink guard)",
+        "queued": "Queued",
+        "noContent": "Nothing to export",
+        "dryRun": "Dry run only (nothing committed)"
       },
       "healthTile": "Health",
       "healthOk": "OK",
@@ -2580,6 +2621,13 @@
       "colBinding": "Binding",
       "colStatus": "Status",
       "bindingNotLive": "(binding not live)",
+      "poolStatus": {
+        "available": "available",
+        "claimed": "claimed",
+        "provisioning": "provisioning",
+        "failed": "failed",
+        "retired": "retired"
+      },
       "dialogRegisterTitle": "Register a spare-pool slot",
       "dialogClaimTitle": "Claim a slot for an org",
       "bindingName": "D1 binding name",
@@ -3246,7 +3294,7 @@
     },
     "screen": {
       "loadError": "Could not load {{book}} {{chapter}}. Check your connection and try again.",
-      "noDualContent": "No ULT or UST content for this verse to compare.",
+      "noDualContent": "No {{left}} or {{right}} content for this verse to compare.",
       "viewOnly": "You have view-only access to this project, so alignment is read-only here — pairings can be inspected but not changed or saved.",
       "lanePending": "{{lane}} is awaiting a source replacement — a lane in that state is omitted from the chapter payload entirely, so there is nothing to align until the replacement lands.",
       "noTargetText": "No {{lane}} text exists for {{book}} {{chapter}}:{{verse}} in this workspace. That is normal in a translation-mode workspace whose target lanes have not been drafted yet — there is nothing to align until it is drafted.",

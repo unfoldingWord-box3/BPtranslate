@@ -24,7 +24,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import { alpha } from "@mui/material/styles";
+import { alpha, useTheme } from "@mui/material/styles";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import SaveIcon from "@mui/icons-material/Save";
 import VisibilityIcon from "@mui/icons-material/Visibility";
@@ -158,6 +158,9 @@ interface Props {
 
 export function PreferencesWorkspace({ onNavigate, onBack, section, role }: Props) {
   const { t } = useTranslation();
+  const theme = useTheme();
+  // Arrow icons don't mirror on their own in a right-to-left interface.
+  const chevronFlip = theme.direction === "rtl" ? { transform: "scaleX(-1)" } : undefined;
   const cfg = useProjectConfig();
   const isTranslation = isTranslationProject(cfg);
   const memoryAvailable = isTranslation && !isReadOnly();
@@ -241,7 +244,7 @@ export function PreferencesWorkspace({ onNavigate, onBack, section, role }: Prop
                 onClick={onBack}
                 sx={{ ml: -0.5 }}
               >
-                <ArrowBackIcon fontSize="small" />
+                <ArrowBackIcon fontSize="small" sx={chevronFlip} />
               </IconButton>
             </Tooltip>
             <Typography variant="subtitle2" sx={{ fontWeight: 700, flex: 1 }}>

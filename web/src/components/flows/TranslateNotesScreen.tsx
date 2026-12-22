@@ -2763,6 +2763,7 @@ export default function TranslateNotesScreen({ book, chapter, verse, rowId, role
               </Typography>
               {englishNote ? (
                 <Typography
+                  dir="auto"
                   sx={{ fontSize: "0.97rem", lineHeight: 1.55, whiteSpace: "pre-wrap" }}
                 >
                   {unescapeNewlines(englishNote)}
@@ -2882,7 +2883,7 @@ export default function TranslateNotesScreen({ book, chapter, verse, rowId, role
             {!focusMode && (
               <Stack direction="row" justifyContent="space-between" spacing={1.25}>
                 <Button
-                  startIcon={<ChevronLeftIcon />}
+                  startIcon={<ChevronLeftIcon sx={chevronFlip} />}
                   disabled={!canPrev}
                   onClick={goPrev}
                   sx={{ minHeight: 44, color: "text.secondary", fontWeight: 700 }}
@@ -2890,7 +2891,7 @@ export default function TranslateNotesScreen({ book, chapter, verse, rowId, role
                   {t("flowTranslate.previous")}
                 </Button>
                 <Button
-                  endIcon={<ChevronRightIcon />}
+                  endIcon={<ChevronRightIcon sx={chevronFlip} />}
                   disabled={!canNext}
                   onClick={goNext}
                   sx={{ minHeight: 44, color: "text.secondary", fontWeight: 700 }}
@@ -2984,7 +2985,7 @@ export default function TranslateNotesScreen({ book, chapter, verse, rowId, role
         </Box>
         {typeSlug && typePill(typeSlug)}
         <FlowStatusChip kind={rowChip.kind} label={rowChip.label} />
-        <ChevronRightIcon fontSize="small" sx={{ color: "text.secondary", flex: "none" }} />
+        <ChevronRightIcon fontSize="small" sx={{ color: "text.secondary", flex: "none", ...chevronFlip }} />
       </Box>
     );
   };
@@ -3034,32 +3035,37 @@ export default function TranslateNotesScreen({ book, chapter, verse, rowId, role
               paddingBlockEnd: rapidReady ? 1 : wide ? 1.5 : "calc(12px + env(safe-area-inset-bottom))",
             }}
           >
-            <Button
-              variant="outlined"
-              disabled={redoBlockedReason !== null || redoing || busy}
-              title={redoBlockedReason ?? t("flowTranslate.redoTooltip")}
-              onClick={() => void handleRedo()}
-              startIcon={
-                <AutoAwesomeIcon
-                  sx={
-                    redoing
-                      ? { animation: "be-spin 0.8s linear infinite", "@keyframes be-spin": { to: { transform: "rotate(360deg)" } } }
-                      : undefined
+            {/* 32px: the button's own padding and border, so the row keeps its widths. */}
+            <Tooltip title={redoBlockedReason ?? ""}>
+              <span style={{ flex: "1 1 32px", display: "flex" }}>
+                <Button
+                  variant="outlined"
+                  disabled={redoBlockedReason !== null || redoing || busy}
+                  title={redoBlockedReason ?? t("flowTranslate.redoTooltip")}
+                  onClick={() => void handleRedo()}
+                  startIcon={
+                    <AutoAwesomeIcon
+                      sx={
+                        redoing
+                          ? { animation: "be-spin 0.8s linear infinite", "@keyframes be-spin": { to: { transform: "rotate(360deg)" } } }
+                          : undefined
+                      }
+                    />
                   }
-                />
-              }
-              sx={{
-                flex: 1,
-                minHeight: rapidReady ? 36 : 50,
-                borderRadius: "12px",
-                fontWeight: 700,
-                color: ACCENT,
-                borderColor: INSPIRE,
-                borderWidth: "1.5px",
-              }}
-            >
-              {t("flowTranslate.redo")}
-            </Button>
+                  sx={{
+                    flex: 1,
+                    minHeight: rapidReady ? 36 : 50,
+                    borderRadius: "12px",
+                    fontWeight: 700,
+                    color: ACCENT,
+                    borderColor: INSPIRE,
+                    borderWidth: "1.5px",
+                  }}
+                >
+                  {t("flowTranslate.redo")}
+                </Button>
+              </span>
+            </Tooltip>
             <Button
               // A chapter-wide translate run would write the AI draft into the
               // set-aside note, so the server refuses it (issue #602); so does
@@ -3332,7 +3338,7 @@ export default function TranslateNotesScreen({ book, chapter, verse, rowId, role
               }}
               sx={{ bgcolor: skip.soft, width: 34, height: 34, flex: "none" }}
             >
-              <ChevronLeftIcon fontSize="small" />
+              <ChevronLeftIcon fontSize="small" sx={chevronFlip} />
             </IconButton>
             <Box sx={isTabletUp ? { minWidth: 0 } : PHONE_TITLE_SX}>
               <Typography component="h1" sx={{ fontSize: "1.0625rem", fontWeight: 700, m: 0 }}>

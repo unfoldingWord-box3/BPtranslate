@@ -14,6 +14,7 @@ import LinearProgress from "@mui/material/LinearProgress";
 import Alert from "@mui/material/Alert";
 import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
+import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
 import type { TnRow, TqRow } from "../../sync/api";
@@ -258,17 +259,21 @@ export function ReviewRail({
         )}
 
         <Box sx={{ display: "flex", gap: 0.75, mt: 1 }}>
-          <Button
-            fullWidth
-            size="small"
-            variant="outlined"
-            onClick={() => onAddRow(activeKind)}
-            disabled={addDisabled || addPending}
-            title={addDisabled ? addDisabledReason : undefined}
-            sx={{ borderStyle: "dashed", minHeight: 44 }}
-          >
-            {addPending ? t("flowReview.rail.adding") : addLabel}
-          </Button>
+          <Tooltip title={(addDisabled && addDisabledReason) || ""}>
+            <span style={{ flex: 1, display: "flex" }}>
+              <Button
+                fullWidth
+                size="small"
+                variant="outlined"
+                onClick={() => onAddRow(activeKind)}
+                disabled={addDisabled || addPending}
+                title={addDisabled ? addDisabledReason : undefined}
+                sx={{ borderStyle: "dashed", minHeight: 44 }}
+              >
+                {addPending ? t("flowReview.rail.adding") : addLabel}
+              </Button>
+            </span>
+          </Tooltip>
         </Box>
       </Box>
 

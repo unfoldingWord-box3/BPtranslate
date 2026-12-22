@@ -1659,24 +1659,33 @@ export function ReviewQueue({ book, chapter, onNavigate, username, onLogout }: R
                 />
 
                 <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ mt: 1.5 }}>
-                  <Chip
-                    size="small"
-                    label={t("noteCard.preserve")}
-                    variant={activeKind === "tn" && (selectedRow as TnRow).preserve ? "filled" : "outlined"}
-                    color={activeKind === "tn" && (selectedRow as TnRow).preserve ? "primary" : "default"}
-                    onClick={activeKind === "tn" ? handleTogglePreserve : undefined}
-                    disabled={activeKind !== "tn"}
-                    title={activeKind !== "tn" ? t("flowReview.queue.preserveNotesOnly") : undefined}
-                  />
-                  <Chip
-                    size="small"
-                    label={t("noteCard.hint")}
-                    variant={activeKind === "tn" && (selectedRow as TnRow).hint ? "filled" : "outlined"}
-                    color={activeKind === "tn" && (selectedRow as TnRow).hint ? "primary" : "default"}
-                    onClick={activeKind === "tn" ? handleToggleHint : undefined}
-                    disabled={activeKind !== "tn"}
-                    title={activeKind !== "tn" ? t("flowReview.queue.hintNotesOnly") : undefined}
-                  />
+                  {/* A disabled chip ignores the pointer, so the reason sits on a wrapper (#974). */}
+                  <Tooltip title={activeKind !== "tn" ? t("flowReview.queue.preserveNotesOnly") : ""}>
+                    <span style={{ display: "flex" }}>
+                      <Chip
+                        size="small"
+                        label={t("noteCard.preserve")}
+                        variant={activeKind === "tn" && (selectedRow as TnRow).preserve ? "filled" : "outlined"}
+                        color={activeKind === "tn" && (selectedRow as TnRow).preserve ? "primary" : "default"}
+                        onClick={activeKind === "tn" ? handleTogglePreserve : undefined}
+                        disabled={activeKind !== "tn"}
+                        title={activeKind !== "tn" ? t("flowReview.queue.preserveNotesOnly") : undefined}
+                      />
+                    </span>
+                  </Tooltip>
+                  <Tooltip title={activeKind !== "tn" ? t("flowReview.queue.hintNotesOnly") : ""}>
+                    <span style={{ display: "flex" }}>
+                      <Chip
+                        size="small"
+                        label={t("noteCard.hint")}
+                        variant={activeKind === "tn" && (selectedRow as TnRow).hint ? "filled" : "outlined"}
+                        color={activeKind === "tn" && (selectedRow as TnRow).hint ? "primary" : "default"}
+                        onClick={activeKind === "tn" ? handleToggleHint : undefined}
+                        disabled={activeKind !== "tn"}
+                        title={activeKind !== "tn" ? t("flowReview.queue.hintNotesOnly") : undefined}
+                      />
+                    </span>
+                  </Tooltip>
                   {activeKind === "tn" ? (
                     <Chip
                       size="small"
@@ -1690,21 +1699,25 @@ export function ReviewQueue({ book, chapter, onNavigate, username, onLogout }: R
                       }
                     />
                   ) : (
-                    <Chip
-                      size="small"
-                      label={t("common.delete")}
-                      color="error"
-                      variant="outlined"
-                      disabled={deleteLocked}
-                      onClick={
-                        deleteLocked ? undefined : () => void handleDeleteQuestion(selectedRow as TqRow)
-                      }
-                      title={
-                        deleteLocked
-                          ? lockReasonDelete
-                          : t("flowReview.queue.deleteQuestionTooltip")
-                      }
-                    />
+                    <Tooltip title={deleteLocked ? lockReasonDelete : ""}>
+                      <span style={{ display: "flex" }}>
+                        <Chip
+                          size="small"
+                          label={t("common.delete")}
+                          color="error"
+                          variant="outlined"
+                          disabled={deleteLocked}
+                          onClick={
+                            deleteLocked ? undefined : () => void handleDeleteQuestion(selectedRow as TqRow)
+                          }
+                          title={
+                            deleteLocked
+                              ? lockReasonDelete
+                              : t("flowReview.queue.deleteQuestionTooltip")
+                          }
+                        />
+                      </span>
+                    </Tooltip>
                   )}
                 </Stack>
 

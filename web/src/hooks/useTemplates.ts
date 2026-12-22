@@ -8,11 +8,16 @@ import { api, type TemplateUnitMeta } from "../sync/api";
 export function useTemplates(enabled: boolean): {
   units: TemplateUnitMeta[];
   loading: boolean;
+  // The first list request has finished (or failed). The server creates a new
+  // project's templates during that request, so one opened by its address has to
+  // wait for it (#980).
+  loaded: boolean;
   error: Error | null;
   refetch: () => void;
 } {
   const [units, setUnits] = useState<TemplateUnitMeta[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -24,6 +29,7 @@ export function useTemplates(enabled: boolean): {
       setUnits([]);
       setError(null);
       setLoading(false);
+      setLoaded(false);
       return;
     }
     let cancelled = false;
@@ -35,16 +41,18 @@ export function useTemplates(enabled: boolean): {
         if (cancelled) return;
         setUnits(res.units);
         setLoading(false);
+        setLoaded(true);
       })
       .catch((e) => {
         if (cancelled) return;
         setError(e instanceof Error ? e : new Error(String(e)));
         setLoading(false);
+        setLoaded(true);
       });
     return () => {
       cancelled = true;
     };
   }, [enabled, reloadKey]);
 
-  return { units, loading, error, refetch };
+  return { units, loading, loaded, error, refetch };
 }

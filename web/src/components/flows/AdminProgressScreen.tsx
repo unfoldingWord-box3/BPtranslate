@@ -772,7 +772,8 @@ function BookRowGroup({
               sx={{
                 color: "text.secondary",
                 transition: "transform 0.15s ease",
-                transform: open ? "rotate(90deg)" : "none",
+                // Closed, it points the way the text runs; open, it points down.
+                transform: open ? "rotate(90deg)" : theme.direction === "rtl" ? "rotate(180deg)" : "none",
                 visibility: expandable ? "visible" : "hidden",
               }}
             />

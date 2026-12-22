@@ -15,11 +15,13 @@ import {
   MenuItem,
   Tooltip,
   Typography,
+  useTheme,
 } from "@mui/material";
 import ReportProblemOutlinedIcon from "@mui/icons-material/ReportProblemOutlined";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { useTranslation } from "react-i18next";
 import type { BookLintIssue } from "../sync/api";
+import { lintCheckText, lintMessageText } from "../lib/lintText";
 
 // Kindle warning accent (#E59D33 from CLAUDE.md brand palette), matching the
 // other "needs attention" chips (VersionIndicator's update nudge, the
@@ -53,7 +55,10 @@ export function BookLintIndicator({
   onGoToIssue,
   variant = "chip",
 }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const theme = useTheme();
+  // Arrow icons don't mirror on their own in a right-to-left interface.
+  const chevronFlip = theme.direction === "rtl" ? { transform: "scaleX(-1)" } : undefined;
   // The trigger element, held in state (callback ref) so the Menu can anchor
   // on it without reading a ref during render.
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
@@ -62,9 +67,12 @@ export function BookLintIndicator({
   // Nothing to clean up — stay out of the way.
   if (flagCount <= 0) return null;
 
-  const tooltip = `${flagCount} issue${flagCount === 1 ? "" : "s"} to clean up in ${book}${
-    escalateCount > 0 ? ` (+${escalateCount} integrity)` : ""
-  } — click to review`;
+  const integrity = escalateCount > 0 ? t("topbar.lint.integrity", { n: escalateCount }) : "";
+  const tooltip = t("topbar.lint.tooltip", {
+    count: flagCount,
+    book,
+    integrity: integrity && ` (+${integrity})`,
+  });
 
   const trigger =
     variant === "row" ? (
@@ -91,7 +99,7 @@ export function BookLintIndicator({
         <Typography variant="body2" sx={{ flex: 1 }}>
           {t("topbar.status.issuesToCleanUp", { book, count: flagCount })}
         </Typography>
-        <ChevronRightIcon sx={{ fontSize: 18, color: "text.disabled" }} />
+        <ChevronRightIcon sx={{ fontSize: 18, color: "text.disabled", ...chevronFlip }} />
       </Box>
     ) : (
       <Box ref={setAnchorEl} component="span" sx={{ display: "inline-flex" }}>
@@ -121,10 +129,10 @@ export function BookLintIndicator({
         slotProps={{ paper: { sx: { maxWidth: 420 } } }}
       >
         <Box sx={{ px: 2, py: 1 }}>
-          <Typography variant="subtitle2">{book} — issues to clean up</Typography>
+          <Typography variant="subtitle2">{t("topbar.lint.menuTitle", { book })}</Typography>
           <Typography variant="caption" color="text.secondary">
-            {flagCount} need{flagCount === 1 ? "s" : ""} a decision
-            {escalateCount > 0 ? ` · ${escalateCount} integrity` : ""}
+            {t("topbar.lint.needDecision", { count: flagCount })}
+            {integrity && ` · ${integrity}`}
           </Typography>
         </Box>
         <Divider />
@@ -144,7 +152,7 @@ export function BookLintIndicator({
                     variant="body2"
                     sx={{ fontFamily: "monospace", fontWeight: 600, whiteSpace: "nowrap" }}
                   >
-                    {issue.ref}
+                    <bdi dir="ltr">{issue.ref}</bdi>
                   </Typography>
                   <Typography
                     variant="caption"
@@ -154,7 +162,7 @@ export function BookLintIndicator({
                     {issue.resource}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    {issue.check}
+                    <bdi {...lintCheckText(issue, i18n)} />
                   </Typography>
                 </Box>
               }
@@ -169,7 +177,7 @@ export function BookLintIndicator({
                     overflow: "hidden",
                   }}
                 >
-                  {issue.message}
+                  <bdi {...lintMessageText(issue, i18n)} />
                 </Typography>
               }
             />

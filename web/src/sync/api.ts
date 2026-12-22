@@ -196,6 +196,10 @@ export interface BookLintIssue {
   ref: string;
   rowId?: string;
   message: string;
+  /** Codes and values to build the reader's own language from; see lib/lintText.ts. */
+  checkCode?: string;
+  code?: string;
+  values?: Record<string, string | number>;
   resource: "tn" | "ult" | "ust";
 }
 

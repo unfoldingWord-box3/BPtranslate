@@ -146,6 +146,7 @@ import {
   Snackbar,
   Stack,
   TextField,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
@@ -369,6 +370,7 @@ interface BookItem {
 export default function TranslateWordsScreen({ role, book }: TranslateWordsScreenProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const chevronFlip = theme.direction === "rtl" ? { transform: "scaleX(-1)" } : undefined;
   const dark = theme.palette.mode === "dark";
   const INSPIRE = "#31ADE3";
   const { skip } = theme.palette.flows;
@@ -814,7 +816,7 @@ export default function TranslateWordsScreen({ role, book }: TranslateWordsScree
           />
         )}
         <FlowStatusChip kind={chip.kind} label={chip.label} />
-        <ChevronRightIcon fontSize="small" sx={{ color: "text.secondary", flex: "none" }} />
+        <ChevronRightIcon fontSize="small" sx={{ color: "text.secondary", flex: "none", ...chevronFlip }} />
       </Box>
     );
   };
@@ -900,7 +902,7 @@ export default function TranslateWordsScreen({ role, book }: TranslateWordsScree
               }}
               sx={{ bgcolor: skip.soft, width: 34, height: 34, flex: "none" }}
             >
-              <ChevronLeftIcon fontSize="small" />
+              <ChevronLeftIcon fontSize="small" sx={chevronFlip} />
             </IconButton>
             <Box sx={{ minWidth: 0 }}>
               <Typography component="h1" sx={{ fontSize: "1.0625rem", fontWeight: 700, m: 0 }}>
@@ -1080,6 +1082,7 @@ function ArticleDetail({
   const { t } = useTranslation();
   const pane = variant === "pane";
   const theme = useTheme();
+  const chevronFlip = theme.direction === "rtl" ? { transform: "scaleX(-1)" } : undefined;
   const dark = theme.palette.mode === "dark";
   const HL = dark ? "rgba(49, 173, 227, 0.26)" : "rgba(49, 173, 227, 0.18)";
   const INSPIRE = "#31ADE3";
@@ -1712,13 +1715,16 @@ function ArticleDetail({
                   onClick={onBack}
                   sx={{ bgcolor: skip.soft, width: 34, height: 34, flex: "none" }}
                 >
-                  <ChevronLeftIcon fontSize="small" />
+                  <ChevronLeftIcon fontSize="small" sx={chevronFlip} />
                 </IconButton>
               )}
               <Box sx={{ minWidth: 0 }}>
                 <Typography
                   component={pane ? "h2" : "h1"}
-                  sx={{ fontSize: "1.0625rem", fontWeight: 700, m: 0 }}
+                  // The title is in the source language. fit-content keeps it at the
+                  // start edge of the header when the interface runs the other way.
+                  dir="auto"
+                  sx={{ fontSize: "1.0625rem", fontWeight: 700, m: 0, width: "fit-content", maxWidth: "100%" }}
                   noWrap
                 >
                   {sourceTitle}
@@ -1906,53 +1912,62 @@ function ArticleDetail({
               paddingBlockEnd: pane ? 1.5 : "calc(12px + env(safe-area-inset-bottom))",
             }}
           >
-            <Button
-              variant="outlined"
-              disabled={redoBlockedReason !== null || redoing || busy}
-              title={redoBlockedReason ?? t("flowWords.redoTitle")}
-              onClick={() => void handleRedo()}
-              startIcon={
-                <AutoAwesomeIcon
-                  sx={
-                    redoing
-                      ? {
-                          animation: "be-spin 0.8s linear infinite",
-                          "@keyframes be-spin": { to: { transform: "rotate(360deg)" } },
-                        }
-                      : undefined
+            {/* 32px and 16px: each button's own padding and border, so the row keeps its widths. */}
+            <Tooltip title={redoBlockedReason ?? ""}>
+              <span style={{ flex: "1 1 32px", display: "flex" }}>
+                <Button
+                  variant="outlined"
+                  disabled={redoBlockedReason !== null || redoing || busy}
+                  title={redoBlockedReason ?? t("flowWords.redoTitle")}
+                  onClick={() => void handleRedo()}
+                  startIcon={
+                    <AutoAwesomeIcon
+                      sx={
+                        redoing
+                          ? {
+                              animation: "be-spin 0.8s linear infinite",
+                              "@keyframes be-spin": { to: { transform: "rotate(360deg)" } },
+                            }
+                          : undefined
+                      }
+                    />
                   }
-                />
-              }
-              sx={{
-                flex: 1,
-                minHeight: 50,
-                borderRadius: "12px",
-                fontWeight: 700,
-                color: ACCENT,
-                borderColor: INSPIRE,
-                borderWidth: "1.5px",
-              }}
-            >
-              {redoing ? t("flowWords.redrafting") : t("flowWords.redo")}
-            </Button>
-            <Button
-              disabled={approveBlockedReason !== null || busy || redoing}
-              title={approveBlockedReason ?? t("flowWords.approveTitle")}
-              onClick={() => void handleApprove()}
-              startIcon={<CheckIcon />}
-              sx={{
-                flex: 1.4,
-                minHeight: 50,
-                borderRadius: "12px",
-                fontWeight: 700,
-                bgcolor: ok.main,
-                color: "#fff",
-                "&:hover": { bgcolor: ok.main, filter: "brightness(0.95)" },
-                "&.Mui-disabled": { bgcolor: skip.soft, color: skip.ink },
-              }}
-            >
-              {t("common.approve")}
-            </Button>
+                  sx={{
+                    flex: 1,
+                    minHeight: 50,
+                    borderRadius: "12px",
+                    fontWeight: 700,
+                    color: ACCENT,
+                    borderColor: INSPIRE,
+                    borderWidth: "1.5px",
+                  }}
+                >
+                  {redoing ? t("flowWords.redrafting") : t("flowWords.redo")}
+                </Button>
+              </span>
+            </Tooltip>
+            <Tooltip title={approveBlockedReason ?? ""}>
+              <span style={{ flex: "1.4 1 16px", display: "flex" }}>
+                <Button
+                  disabled={approveBlockedReason !== null || busy || redoing}
+                  title={approveBlockedReason ?? t("flowWords.approveTitle")}
+                  onClick={() => void handleApprove()}
+                  startIcon={<CheckIcon />}
+                  sx={{
+                    flex: 1,
+                    minHeight: 50,
+                    borderRadius: "12px",
+                    fontWeight: 700,
+                    bgcolor: ok.main,
+                    color: "#fff",
+                    "&:hover": { bgcolor: ok.main, filter: "brightness(0.95)" },
+                    "&.Mui-disabled": { bgcolor: skip.soft, color: skip.ink },
+                  }}
+                >
+                  {t("common.approve")}
+                </Button>
+              </span>
+            </Tooltip>
           </Stack>
         </Box>
       )}

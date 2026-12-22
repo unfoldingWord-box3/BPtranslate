@@ -35,6 +35,7 @@ import { pipelineStore, getSessionKey } from "../../sync/pipelineStore";
 import { isApprovableRow } from "../../lib/reviewApproval";
 import { isAiProviderNotConfigured } from "../../lib/aiProviderErrors";
 import { redoOutcome } from "../../lib/applySkipped";
+import { redoStartText } from "../../lib/redoStartText";
 import { escapeNewlines, waitForOp } from "./translateShared";
 import { snapshotMismatch, statusesAfterEdit, stillAsProposed, type RapidSnapshot } from "./rapidAssistant";
 
@@ -117,14 +118,14 @@ export function useRapidBulk(a: RapidBulkArgs) {
   const nextBatchRef = useRef(0);
 
   function summarize(lead: string, skipped: Record<SkipReason, number>, stopped: boolean): RapidBulkResult {
-    const parts = REASONS.filter((r) => skipped[r] > 0).map((r) => t(`flowTranslate.rapid.bulk.why.${r}`, { count: skipped[r] }));
+    const why = REASONS.filter((r) => skipped[r] > 0).map((r) => t(`flowTranslate.rapid.bulk.why.${r}`, { count: skipped[r] }));
     const total = REASONS.reduce((n, r) => n + skipped[r], 0);
-    let text = lead;
+    const parts = [lead];
     if (total > 0) {
-      text += " " + t("flowTranslate.rapid.bulk.skipped", { count: total, reasons: parts.join(t("flowTranslate.rapid.bulk.listSep")) });
+      parts.push(t("flowTranslate.rapid.bulk.skipped", { count: total, reasons: why.join(t("flowTranslate.rapid.bulk.listSep")) }));
     }
-    if (stopped) text += " " + t("flowTranslate.rapid.bulk.stopped");
-    return { text, severity: total > 0 || stopped ? "warning" : "success" };
+    if (stopped) parts.push(t("flowTranslate.rapid.bulk.stopped"));
+    return { text: parts.filter(Boolean).join(" "), severity: total > 0 || stopped ? "warning" : "success" };
   }
 
   const emptySkips = (): Record<SkipReason, number> =>
@@ -751,9 +752,14 @@ export function useRapidBulk(a: RapidBulkArgs) {
     // (#853, as Not needed and Approve do).
     if (openChanged) a.reload();
     else if (refetchNeeded) void a.refetch();
-    const lead = t("flowTranslate.rapid.bulk.redoStarted", { count: startedCount });
-    const r = summarize(lead, skipped, false);
-    show(failure ? { text: `${r.text} ${failure}`, severity: "warning" } : { ...r, severity: r.severity === "success" ? "info" : r.severity });
+    const r = summarize("", skipped, false);
+    const text = redoStartText({
+      started: startedCount,
+      startedText: t("flowTranslate.rapid.bulk.redoStarted", { count: startedCount }),
+      skipped: r.text,
+      failure,
+    });
+    show({ text, severity: failure || r.severity === "warning" ? "warning" : "info" });
     if (batch.open === 0) redoBatchesRef.current.delete(batchId);
     for (const job of alreadyOver) settleRedo(job);
     return left;

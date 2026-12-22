@@ -62,6 +62,7 @@ import {
   repullDefaultRange,
   type BooksFetchStatus,
 } from "../../lib/importIntent";
+import { lintMessageText } from "../../lib/lintText";
 import { realChapterNumbers } from "../../lib/bookSummary";
 import { useProjectConfig } from "../../hooks/useProjectConfig";
 import { ImportFromDoor43Dialog } from "../ImportFromDoor43Dialog";
@@ -262,7 +263,7 @@ function BookRow({
 }
 
 function LintBadge({ book }: { book: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [report, setReport] = useState<BookLintReport | null>(null);
   const [failed, setFailed] = useState(false);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -342,8 +343,8 @@ function LintBadge({ book }: { book: string }) {
             <Box component="ul" sx={{ m: 0, paddingInlineStart: 2.25, fontSize: "0.78rem", color: "text.secondary" }}>
               {report.issues.slice(0, 40).map((i, n) => (
                 <Box component="li" key={`${i.check}-${i.ref}-${n}`} sx={{ mb: 0.5 }}>
-                  {i.bucket === "escalate" ? t("flowBooks.lint.escalate") : t("flowBooks.lint.flag")} — {i.ref} (
-                  {i.resource}) {i.message}
+                  {i.bucket === "escalate" ? t("flowBooks.lint.escalate") : t("flowBooks.lint.flag")} —{" "}
+                  <bdi dir="ltr">{i.ref}</bdi> ({i.resource}) <bdi {...lintMessageText(i, i18n)} />
                 </Box>
               ))}
               {report.issues.length > 40 && (

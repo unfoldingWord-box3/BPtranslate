@@ -127,6 +127,7 @@ import {
   Snackbar,
   Stack,
   TextField,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
@@ -1155,43 +1156,52 @@ export default function TranslateScriptureScreen({
           paddingBlockEnd: wide ? 1.5 : "calc(12px + env(safe-area-inset-bottom))",
         }}
       >
-        <Button
-          disabled={busy || !canEditRole}
-          title={
-            canEditRole ? t("flowScripture.saveDraftTitle") : t("flowScripture.viewOnly")
-          }
-          onClick={() => void handleSave()}
-          sx={{
-            flex: 1,
-            minHeight: 50,
-            borderRadius: "12px",
-            fontWeight: 700,
-            bgcolor: skip.soft,
-            color: skip.ink,
-            "&:hover": { bgcolor: skip.soft },
-          }}
-        >
-          {t("flowScripture.saveDraft")}
-        </Button>
-        <Button
-          disabled={busy || !canEditRole}
-          title={
-            canEditRole ? t("flowScripture.approveVerseTitle") : t("flowScripture.viewOnly")
-          }
-          onClick={() => void handleApprove()}
-          startIcon={<CheckIcon />}
-          sx={{
-            flex: 1.4,
-            minHeight: 50,
-            borderRadius: "12px",
-            fontWeight: 700,
-            bgcolor: ok.main,
-            color: "#fff",
-            "&:hover": { bgcolor: ok.main, filter: "brightness(0.95)" },
-          }}
-        >
-          {t("flowScripture.approveVerse")}
-        </Button>
+        {/* 16px: each button's own padding, so the row keeps its widths. */}
+        <Tooltip title={canEditRole ? "" : t("flowScripture.viewOnly")}>
+          <span style={{ flex: "1 1 16px", display: "flex" }}>
+            <Button
+              disabled={busy || !canEditRole}
+              title={
+                canEditRole ? t("flowScripture.saveDraftTitle") : t("flowScripture.viewOnly")
+              }
+              onClick={() => void handleSave()}
+              sx={{
+                flex: 1,
+                minHeight: 50,
+                borderRadius: "12px",
+                fontWeight: 700,
+                bgcolor: skip.soft,
+                color: skip.ink,
+                "&:hover": { bgcolor: skip.soft },
+              }}
+            >
+              {t("flowScripture.saveDraft")}
+            </Button>
+          </span>
+        </Tooltip>
+        <Tooltip title={canEditRole ? "" : t("flowScripture.viewOnly")}>
+          <span style={{ flex: "1.4 1 16px", display: "flex" }}>
+            <Button
+              disabled={busy || !canEditRole}
+              title={
+                canEditRole ? t("flowScripture.approveVerseTitle") : t("flowScripture.viewOnly")
+              }
+              onClick={() => void handleApprove()}
+              startIcon={<CheckIcon />}
+              sx={{
+                flex: 1,
+                minHeight: 50,
+                borderRadius: "12px",
+                fontWeight: 700,
+                bgcolor: ok.main,
+                color: "#fff",
+                "&:hover": { bgcolor: ok.main, filter: "brightness(0.95)" },
+              }}
+            >
+              {t("flowScripture.approveVerse")}
+            </Button>
+          </span>
+        </Tooltip>
       </Stack>
     </Box>
   );
