@@ -2272,6 +2272,8 @@ export default function TranslateNotesScreen({ book, chapter, verse, rowId, role
   const typePill = (slug: string) => (
     <Box
       component="span"
+      // Left to right in every interface: a slug such as $abc would show as abc$.
+      dir="ltr"
       title={slug}
       sx={{
         flex: "none",
