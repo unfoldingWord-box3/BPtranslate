@@ -169,9 +169,10 @@ export const FAIL_PUTS_KEY = "__harness__/refuse-out-puts";
  *        (default `-out.tsv`); the budget itself lives at FAIL_PUTS_KEY
  */
 export async function startEngine({ d1, r2 = ["BLOBS"], vars = {}, outbound, persistDir, failPutsSuffix = "-out.tsv" }) {
-  const { Miniflare } = await import(nodeModule("miniflare/dist/src/index.js"));
+  const { Miniflare, convertV4MiniflareOptions } = await import(nodeModule("miniflare/dist/src/index.js"));
   const contents = await workerBundle();
-  const mf = new Miniflare({
+  // miniflare 5 takes a per-worker config; its own converter accepts this flat shape.
+  const mf = new Miniflare(convertV4MiniflareOptions({
     modules: [{ type: "ESModule", path: "index.mjs", contents }],
     modulesRoot: "/",
     compatibilityDate: "2025-04-01",
@@ -186,9 +187,9 @@ export async function startEngine({ d1, r2 = ["BLOBS"], vars = {}, outbound, per
       // so no other proof can accidentally run through it.
       FLAKY_R2_WORKFLOW: { name: "bible-editor-translate-flaky-test", className: "FlakyR2TranslateWorkflow" },
     },
-    ...(persistDir ? { workflowsPersist: persistDir } : {}),
+    ...(persistDir ? { resourcePersistencePath: persistDir } : {}),
     outboundService: (request) => outbound(request),
-  });
+  }));
   await mf.ready;
 
   for (const binding of Object.keys(d1)) await migrate(await mf.getD1Database(binding));
