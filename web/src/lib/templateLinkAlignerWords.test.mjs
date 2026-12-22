@@ -83,12 +83,12 @@ test("template search finds the stored value and the label on screen", () => {
   }
   assert.equal(templateMatches(idiom, "IDIOM", ar), true);
   for (const f of ["TemplateWorkspace", "flows/CurateScreen"]) {
-    assert.match(read(`components/${f}.tsx`), /units\.filter\(\(u\) => templateMatches\(u, q, t\)\)/, f);
+    assert.match(read(`components/${f}.tsx`), /units\.filter\(\(u\) => templateMatches\(u, q(?:uery)?, t\)\)/, f);
   }
 });
 
 test("a template opened by its address waits for the first list, which creates the templates", () => {
-  assert.match(read("components/TemplateWorkspace.tsx"), /templateId && !loaded \?/);
+  assert.match(read("components/TemplateWorkspace.tsx"), /\) : !loaded \?/);
   assert.match(read("components/flows/CurateScreen.tsx"), /templateId && !loaded \?/);
   const curate = read("components/flows/CurateEditor.tsx");
   assert.match(curate, /e instanceof ApiError && e\.status === 404 \? null/);

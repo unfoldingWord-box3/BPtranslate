@@ -137,7 +137,8 @@ export function CurateEditor({
       .catch((e) => {
         if (cancelled) return;
         setUnit(null);
-        setErrorMsg(e instanceof Error ? e.message : String(e));
+        // No such template: the "Couldn't load" message below names it.
+        setErrorMsg(e instanceof ApiError && e.status === 404 ? null : e instanceof Error ? e.message : String(e));
         setLoading(false);
       });
     return () => {
