@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Autocomplete, Chip, TextField, Popper, type PopperProps } from "@mui/material";
+import { Autocomplete, Chip, TextField, Popper, useTheme, type PopperProps } from "@mui/material";
 
 interface Props {
   value: string | null;
@@ -37,6 +37,7 @@ export function CatalogPicker({
   onChange,
 }: Props) {
   const { t } = useTranslation();
+  const { direction } = useTheme();
   const [open, setOpen] = useState(false);
   const shown = display ? display(value) : (value ?? "—");
   // With freeSolo off, MUI requires the current value to be one of the options
@@ -56,7 +57,9 @@ export function CatalogPicker({
   if (!open) {
     return (
       <Chip
-        label={shown}
+        // The value is an article id, left to right in every interface: $abc
+        // would show as abc$. With no value this is a translated prompt.
+        label={value ? <bdi dir="ltr">{shown}</bdi> : shown}
         size={size}
         variant={variant}
         color={color}
@@ -92,7 +95,7 @@ export function CatalogPicker({
       }}
       renderOption={(props, opt) => (
         <li {...props} style={{ fontFamily: "monospace", fontSize: 12 }}>
-          {display ? display(opt) : opt}
+          <bdi dir="ltr">{display ? display(opt) : opt}</bdi>
         </li>
       )}
       onChange={(_e, next, reason) => {
@@ -124,6 +127,13 @@ export function CatalogPicker({
         <TextField
           {...params}
           inputRef={inputRef}
+          // Left to right while it holds an id, on the side the interface
+          // starts from; empty, it shows a translated placeholder.
+          inputProps={{
+            ...params.inputProps,
+            dir: params.inputProps.value ? "ltr" : undefined,
+            style: { textAlign: direction === "rtl" ? "right" : "left" },
+          }}
           autoFocus
           placeholder={placeholder ?? t("dialogs.catalogPicker.typeToFilter")}
           variant="outlined"

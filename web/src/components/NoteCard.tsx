@@ -48,6 +48,7 @@ import { useNotePairAxisContext } from "./notePairAxis";
 import { useCatalogs } from "../hooks/useCatalogs";
 import { useNoteTemplates } from "../hooks/useNoteTemplates";
 import { CatalogPicker } from "./CatalogPicker";
+import { isolate } from "./DraftMissingTemplatesButton";
 import { shortSupport } from "../lib/supportReference";
 import { taShort, parseTaRef } from "../lib/taArticle";
 import { TCM, buildSH } from "../lib/noteTemplates";
@@ -2013,7 +2014,7 @@ function NoteCardInner({
               !supportRef
                 ? t("noteCard.pickSupportRefFirst")
                 : templatesForRef.length === 0
-                  ? t("noteCard.noTemplateFor", { ref: shortSupport(supportRef) })
+                  ? t("noteCard.noTemplateFor", { ref: isolate(shortSupport(supportRef)) })
                   : templatesForRef.length > 1
                     ? t("noteCard.chooseTemplate")
                     : t("noteCard.fillFromTemplate")

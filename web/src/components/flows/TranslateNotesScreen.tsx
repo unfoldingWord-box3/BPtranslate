@@ -130,6 +130,7 @@ import { escapeNewlines, isAquiferDraftRow, unescapeNewlines, waitForOp } from "
 import { useSwipeNav } from "./useSwipeNav";
 import { QuoteBuilderPopper, type QuoteBuilderExtraLane } from "../QuoteBuilderPopper";
 import { collectStrongs } from "../HebrewLine";
+import { isolate } from "../DraftMissingTemplatesButton";
 import { UltAlignmentStrip } from "./UltAlignmentStrip";
 import { buildAlignmentStrip } from "./alignmentStripModel";
 import type { FlowScreenContext } from "./types";
@@ -2226,7 +2227,7 @@ export default function TranslateNotesScreen({ book, chapter, verse, rowId, role
             : Math.max(1, filteredPos + 1),
         total: visibleIdx.length,
         type: [
-          typeFilter ? typeLabelOf(typeFilter) : null,
+          typeFilter ? isolate(typeLabelOf(typeFilter)) : null,
           statusFilterOn ? t("flowTranslate.rapid.statusFilter.pager") : null,
         ]
           .filter(Boolean)
@@ -2328,7 +2329,10 @@ export default function TranslateNotesScreen({ book, chapter, verse, rowId, role
           <MenuItem value="">{t("flowTranslate.allTypes")}</MenuItem>
           {typeOptions.map((o) => (
             <MenuItem key={o.slug} value={o.slug} title={o.slug}>
-              {o.label} ({o.count})
+              {/* One child: the menu item is a flex row, which drops the space. */}
+              <span>
+                <bdi dir="ltr">{o.label}</bdi> ({o.count})
+              </span>
             </MenuItem>
           ))}
         </Select>

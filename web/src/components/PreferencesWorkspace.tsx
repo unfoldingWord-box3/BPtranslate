@@ -1576,7 +1576,7 @@ function ExamplesSection() {
                   sx={{ height: 20, fontSize: 11 }}
                 />
                 {ex.support_reference && (
-                  <Chip label={ex.support_reference} size="small" sx={{ height: 20, fontSize: 10 }} />
+                  <Chip label={<bdi dir="ltr">{ex.support_reference}</bdi>} size="small" sx={{ height: 20, fontSize: 10 }} />
                 )}
                 <Box sx={{ flex: 1 }} />
                 <Button

@@ -125,6 +125,10 @@ test("support references and note types read left to right in a right-to-left in
     const isolated = src.split(`<bdi dir="ltr">${expr}</bdi>`).length - 1;
     assert.equal(isolated, 1, `${expr} in ${file} needs <bdi dir="ltr">, or $abc shows as abc$`);
   }
+  // The filters' menu items are flex rows, which drop a space between children.
+  for (const file of ["ReviewRail.tsx", "TranslateNotesScreen.tsx"]) {
+    assert.match(read(`${FLOWS}/${file}`), /<span>\s*<bdi dir="ltr">\{o\.label\}<\/bdi> \(\{o\.count\}\)\s*<\/span>/);
+  }
   // The picker's text box, while it holds a value: its placeholder is translated.
   assert.match(read("web/src/components/CatalogPicker.tsx"), /dir: params\.inputProps\.value \? "ltr" : undefined/);
   // Inside a sentence, where there is no element to set a direction on.
