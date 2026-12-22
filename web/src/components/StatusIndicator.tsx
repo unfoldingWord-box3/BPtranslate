@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Box, Chip, Divider, Popover, Tooltip, Typography } from "@mui/material";
 import CloudDoneIcon from "@mui/icons-material/CloudDone";
+import CloudOffIcon from "@mui/icons-material/CloudOff";
 import CloudQueueIcon from "@mui/icons-material/CloudQueue";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
@@ -47,7 +48,20 @@ interface Props {
   onGoToIssue: (issue: BookLintIssue) => void;
   onNavigate?: (book: string, chapter: number, verse?: number) => void;
   onRequestReload?: () => void;
+  // Phone width in the classic bar (#973): only the icon shows, and the label
+  // becomes its name for screen readers and its tooltip.
+  compact?: boolean;
 }
+
+// A round icon button in the chip's place. Still the same Chip, so an open
+// popover keeps its anchor when the bar crosses the phone width.
+const compactChipSx = {
+  width: 32,
+  height: 32,
+  borderRadius: "50%",
+  "& .MuiChip-icon": { color: "inherit", m: 0 },
+  "& .MuiChip-label": { display: "none" },
+};
 
 function formatBuiltAt(iso: string): string {
   // Unparseable input still falls back to the raw string, as before.
@@ -62,6 +76,7 @@ export function StatusIndicator({
   onGoToIssue,
   onNavigate,
   onRequestReload,
+  compact = false,
 }: Props) {
   const { t } = useTranslation();
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
@@ -107,7 +122,8 @@ export function StatusIndicator({
     label = t("topbar.status.failedLabel", { count: failed.length });
     colorSx = { color: "error.main", borderColor: "error.main" };
   } else if (effectivelyOffline) {
-    icon = <CloudQueueIcon sx={{ fontSize: 17 }} />;
+    // Without the label, "offline" and "saving" would differ only by color.
+    icon = compact ? <CloudOffIcon sx={{ fontSize: 17 }} /> : <CloudQueueIcon sx={{ fontSize: 17 }} />;
     label = t("topbar.status.offlineLabel");
     colorSx = { color: "#E59D33", borderColor: "#E59D33" };
   } else if (pending > 0) {
@@ -126,16 +142,19 @@ export function StatusIndicator({
 
   return (
     <>
-      <Box sx={{ position: "relative", display: "inline-flex" }}>
-        <Chip
-          icon={icon}
-          label={label}
-          size="small"
-          variant="outlined"
-          clickable
-          onClick={(e) => setAnchorEl(e.currentTarget)}
-          sx={{ ...colorSx, "& .MuiChip-icon": { color: "inherit" } }}
-        />
+      <Box sx={{ position: "relative", display: "inline-flex", ...(compact && { flexShrink: 0 }) }}>
+        <Tooltip title={compact ? label : ""}>
+          <Chip
+            icon={icon}
+            label={label}
+            aria-label={compact ? label : undefined}
+            size="small"
+            variant="outlined"
+            clickable
+            onClick={(e) => setAnchorEl(e.currentTarget)}
+            sx={{ ...colorSx, ...(compact ? compactChipSx : { "& .MuiChip-icon": { color: "inherit" } }) }}
+          />
+        </Tooltip>
         {needsAttention && <Box sx={attentionDotSx} />}
       </Box>
       <Popover
