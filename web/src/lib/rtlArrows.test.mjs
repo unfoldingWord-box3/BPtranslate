@@ -1,4 +1,4 @@
-// Guards for the Arabic interface on the flows screens, admin desk and classic screens (#965, #973, #974, #988, #990):
+// Guards for the Arabic interface on the flows screens, admin desk and classic screens (#965, #973, #974, #988, #990, #991):
 // "back" and "next" arrows mirror, text that can be in another language than the
 // interface sets its own direction, and Observe never shows a raw status code.
 
@@ -165,6 +165,14 @@ test("the article picker's empty states read right in Arabic", () => {
   assert.match(src, /noOptionsText=\{t\("dialogs\.catalogPicker\.noOptions"\)\}/);
   // The hint is a list of id prefixes ("figs-, translate-, …").
   assert.match(src, /placeholder=\{placeholder \? isolate\(placeholder\) :/);
+});
+
+test("the classic book and chapter pickers say in the interface language that nothing matches", () => {
+  // Without the prop the list says "No options" in English (#991).
+  const src = read("web/src/components/TopBar.tsx");
+  const pickers = src.split("<Autocomplete<").length - 1;
+  assert.equal(pickers, 2, "Parser rot: pickers in TopBar.tsx");
+  assert.equal(src.split('noOptionsText={t("dialogs.catalogPicker.noOptions")}').length - 1, pickers);
 });
 
 test("the template editor's line sits on the pane that follows the page direction", () => {

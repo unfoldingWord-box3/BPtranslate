@@ -274,8 +274,22 @@ for (const uiLang of ["en", "ar"] as const) {
         // The status label goes at this width; the buttons stay.
         await resize(620);
         await expectOnScreen(item, 620, `${name} while its button stays`);
+        // Nor does it fade out in the corner, above where a menu under the bar can be (#991).
+        await page.evaluate(() => {
+          const w = window as unknown as { cornerFrames: number };
+          w.cornerFrames = 0;
+          const end = performance.now() + 1_000;
+          const sample = () => {
+            const paper = document.querySelector(".MuiMenu-paper");
+            if (paper && Number(getComputedStyle(paper).opacity) > 0 && paper.getBoundingClientRect().top < 30) w.cornerFrames++;
+            if (performance.now() < end) requestAnimationFrame(sample);
+          };
+          sample();
+        });
         await resize(390);
         await expect(menu, `${name} closes with its button`).toHaveCount(0);
+        const cornerFrames = await page.evaluate(() => (window as unknown as { cornerFrames: number }).cornerFrames);
+        expect(cornerFrames, `frames with ${name} in the corner`).toBe(0);
 
         await more.click();
         await inMore.click();

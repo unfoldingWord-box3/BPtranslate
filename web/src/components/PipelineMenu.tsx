@@ -152,7 +152,7 @@ export function PipelineMenu({ book, chapter, onMessage, onImported, renderTrigg
     [trigger.kind],
   );
   // Only the menu closes; a dialog it opened stays.
-  useCloseWithAnchor(anchorEl, () => setAnchorEl(null));
+  const transitionDuration = useCloseWithAnchor(anchorEl, () => setAnchorEl(null));
   const [aquiferBusy, setAquiferBusy] = useState(false);
   const canPullAquifer = isAdmin() && isTranslationProject(projectConfig);
   // Admin-only, translation projects only: wipe this book's notes/questions and
@@ -389,6 +389,7 @@ export function PipelineMenu({ book, chapter, onMessage, onImported, renderTrigg
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
         onClose={close}
+        transitionDuration={transitionDuration}
         {...(menuBelowEnd
           ? {
               anchorOrigin: { vertical: "bottom", horizontal: "right" },
