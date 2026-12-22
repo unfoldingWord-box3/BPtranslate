@@ -33,7 +33,7 @@ In Dual mode you can also correct the verse text. Save the alignment first, then
 The screen offers two ways to work. On a large screen you can switch between **Drag canvas** and **Tap mode**. On a phone only Tap mode is available.
 
 Drag canvas:
-1. Drag a word chip from the word bank onto a card of original words (**drop English here**).
+1. Drag a word chip from the word bank onto a card of original words (**drop words here**).
 2. To split a joined original group, double-click the original word. To unalign a word, double-click it or drag it back to the word bank.
 3. Select **Save** followed by the text name, for example **Save GLT** (the button names the text you are aligning). **Reset** returns to the last saved version.
 

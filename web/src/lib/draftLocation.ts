@@ -1,5 +1,6 @@
 import type { DraftMeta } from "../sync/drafts";
 import type { PrefsDraftSection } from "../sync/prefsDraft";
+import { templateSupportLabel } from "./templateLabels.ts";
 
 const PREFS_SECTION_NAMES: Record<PrefsDraftSection, string> = {
   brief: "Brief",
@@ -26,8 +27,8 @@ export const PREFS_CLASSIC_SECTION: Record<PrefsDraftSection, string> = {
 // draft's editor is showing right now is sync/draftEditors.ts, not the route.
 
 // One-line name for a draft, e.g. "ULT ZEC 6:1" or "TN ZEC 6:11". `t`, the
-// UI's translator, translates the names of a prefs draft's page and box;
-// without it they are English.
+// UI's translator, translates the names of a prefs draft's page and box and
+// the label of a built-in template; without it they are English.
 export function formatDraftMeta(m: DraftMeta, t?: (key: string) => string): string {
   if (m.kind === "verse") return `${m.bibleVersion} ${m.book} ${m.chapter}:${m.verse}`;
   if (m.kind === "article") {
@@ -38,7 +39,7 @@ export function formatDraftMeta(m: DraftMeta, t?: (key: string) => string): stri
   // Note templates have no reference either; the support_ref is what a
   // translator recognises them by, so lead with it and keep the id for
   // disambiguation (several templates can share a support_ref).
-  if (m.kind === "template") return `${m.supportRef} · ${m.templateId}`;
+  if (m.kind === "template") return `${t ? templateSupportLabel(m.supportRef, t) : m.supportRef} · ${m.templateId}`;
   // Translation preferences (#909) have no reference: name the editor.
   if (m.kind === "prefs") {
     return t

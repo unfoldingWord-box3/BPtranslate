@@ -47,6 +47,7 @@ import { drafts as draftStore, type DraftRecord } from "../../sync/drafts";
 import type { TemplateUnitMeta } from "../../sync/api";
 import { AI_NEEDS_ORG_KEY, QUICK_DRAFTS_NEED_ORG_KEY } from "../../lib/aiProviderErrors";
 import { openEditorNeedsReload } from "../../lib/bulkDraft";
+import { templateSupportLabel } from "../../lib/templateLabels";
 import { DraftMissingTemplatesButton } from "../DraftMissingTemplatesButton";
 
 export interface CurateScreenProps extends FlowScreenContext {
@@ -343,7 +344,7 @@ export default function CurateScreen({ role, templateId }: CurateScreenProps) {
                         letterSpacing: "0.08em",
                       }}
                     >
-                      {supportRef}
+                      {templateSupportLabel(supportRef, t)}
                     </Typography>
                     {rows.map((u) => {
                       const selected = u.template_id === templateId;

@@ -59,6 +59,7 @@
     "backToScripture": "Back to scripture",
     "searchPlaceholder": "Search templates",
     "untyped": "Other",
+    "builtIn": "(built-in)",
     "unsavedDraft": "Unsaved changes",
     "staleDraft": "This template changed on the server while you had unsaved text. Your text was restored — review it before saving.",
     "staleSource": "The English source changed — review the translation.",
@@ -203,6 +204,14 @@
     "mode": {
       "editor": "Editor",
       "translator": "Translator"
+    },
+    "lint": {
+      "tooltip_one": "{{count}} issue to clean up in {{book}}{{integrity}} — click to review",
+      "tooltip_other": "{{count}} issues to clean up in {{book}}{{integrity}} — click to review",
+      "menuTitle": "{{book}} — issues to clean up",
+      "needDecision_one": "{{count}} needs a decision",
+      "needDecision_other": "{{count}} need a decision",
+      "integrity": "{{n}} integrity"
     },
     "status": {
       "title": "Status",
@@ -1239,7 +1248,7 @@
     "noWordsInVerse": "no words in verse",
     "dragToResize": "drag to resize",
     "groups": "Groups · {{count}}",
-    "dragHint": "drag chips · dbl-click Hebrew to split · dbl-click English to unalign",
+    "dragHint": "drag chips · dbl-click Hebrew to split · dbl-click an aligned word to unalign",
     "editing": "editing {{version}}",
     "versionHistory": "version history — view or restore an earlier alignment",
     "versionChip": "v{{version}}",
@@ -1250,8 +1259,8 @@
     "clear": "Clear",
     "reset": "Reset",
     "saveVersion": "Save {{version}}",
-    "clearGroupTooltip": "clear this group (send English back to the word bank, split compound source)",
-    "dropEnglishHere": "drop English here",
+    "clearGroupTooltip": "clear this group (send its words back to the word bank, split compound source)",
+    "dropEnglishHere": "drop words here",
     "mergeCardTooltip": "drag onto another card to merge the two groups",
     "mergeIntoGroup": "⤵ merge into this group",
     "doubleClickSplit": "double-click to split out of compound",
@@ -3256,7 +3265,7 @@
     },
     "screen": {
       "loadError": "Could not load {{book}} {{chapter}}. Check your connection and try again.",
-      "noDualContent": "No ULT or UST content for this verse to compare.",
+      "noDualContent": "No {{left}} or {{right}} content for this verse to compare.",
       "viewOnly": "You have view-only access to this project, so alignment is read-only here — pairings can be inspected but not changed or saved.",
       "lanePending": "{{lane}} is awaiting a source replacement — a lane in that state is omitted from the chapter payload entirely, so there is nothing to align until the replacement lands.",
       "noTargetText": "No {{lane}} text exists for {{book}} {{chapter}}:{{verse}} in this workspace. That is normal in a translation-mode workspace whose target lanes have not been drafted yet — there is nothing to align until it is drafted.",

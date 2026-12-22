@@ -32,6 +32,7 @@ import { useTemplateAiDraft } from "../hooks/useTemplateAiDraft";
 import { useTemplateBulkDraft } from "../hooks/useTemplateBulkDraft";
 import { AI_NEEDS_ORG_KEY, QUICK_DRAFTS_NEED_ORG_KEY } from "../lib/aiProviderErrors";
 import { openEditorNeedsReload } from "../lib/bulkDraft";
+import { templateSupportLabel } from "../lib/templateLabels";
 import { MarkdownView } from "./MarkdownView";
 import { TemplateHistoryDialog } from "./TemplateHistoryDialog";
 import { HelpButton } from "../help/HelpButton";
@@ -377,7 +378,7 @@ export function TemplateWorkspace({ templateId, onNavigate, onBack }: Props) {
                             whiteSpace: "nowrap",
                           }}
                         >
-                          {u.support_ref}
+                          {templateSupportLabel(u.support_ref, t)}
                         </Typography>
                       </Box>
                       {u.stale_source === 1 && (
@@ -684,7 +685,7 @@ function TemplateEditor({ templateId, direction, onServerChange }: EditorProps) 
           {unit.template_id}
         </Typography>
         <Chip
-          label={unit.support_ref}
+          label={templateSupportLabel(unit.support_ref, t)}
           size="small"
           variant="outlined"
           sx={{ height: 20, fontFamily: "monospace" }}
