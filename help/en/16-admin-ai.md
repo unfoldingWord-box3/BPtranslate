@@ -20,7 +20,7 @@ screenshots:
 
 Only one job runs at a time. The other jobs wait in line. When AI drafts are ready, a banner on the page tells you to review them.
 
-A run on a whole chapter does not redraft notes or questions that are already approved. It keeps them as they are, and when the run ends a banner lists them. To get a new AI draft for one approved note or question, run the AI on that one alone (for a note, **Redo** on the note). If the AI returns a note unchanged from the English, that draft is not applied: the note keeps its text, and a banner lists it.
+A run on a whole chapter does not redraft notes or questions that are already approved. It keeps them as they are, and when the run ends a banner lists them. To get a new AI draft for one approved note or question, open it in the [Classic editor](#help:classic-editor), select **Un-approve**, then **Re-run AI**. For a note you can also use **Redo with AI** in Rapid check, after taking the approval back (see [Notes](#help:notes)). If the AI returns a note unchanged from the English, that draft is not applied: the note keeps its text, and a banner lists it.
 
 The same **AI** menu also has **Import from Door43**. Admins on a translation project also see **Pull Aquifer drafts** and **Re-source notes from English**. Re-sourcing replaces the book from Door43 and discards local edits, so the app asks you to confirm.
 

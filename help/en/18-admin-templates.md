@@ -25,9 +25,9 @@ Templates exist in two places. The admin page **Templates** (`#/admin/curate`) i
 To undo an approval, press **Un-approve**. An approved template cannot be re-drafted until you un-approve it.
 
 ## Let the AI make a first draft
-- **Draft with AI** drafts the open template. Review the draft against the English source before you approve it.
-- **Draft all with AI (N)** drafts every template that can be drafted. A counter shows the progress, and **Cancel** stops it. The run also stops by itself after repeated failures.
-- If the page says AI is not configured, drafting is not available. Editing and approving still work.
+- **Draft with AI** (for the open template) and **Draft all with AI (N)** (for every template that can be drafted) are switched off for now. Both buttons are greyed out, because they can't use your organization's AI key yet. Point at a button to see the reason.
+- An admin can still get AI drafts with **Draft missing templates from approved notes**, described below. Review each draft against the English source before you approve it.
+- Editing and approving templates still work.
 
 ## Draft missing templates from approved notes
 Admins see the button **Draft missing templates from approved notes** above the template list, on both template pages. It writes templates from notes your editors have already approved, so the template uses the wording they prefer.
@@ -49,4 +49,4 @@ Admins see the button **Draft missing templates from approved notes** above the 
 - If someone else saved the same template first, the app keeps your text. Press **Save** again to apply it on top.
 
 ## The older workspace
-The older workspace is titled **Note Templates**. Open it from the **More** menu of the classic editor (see [Classic editor](#help:classic-editor)). It has the same actions: a search box, **Preview** and **Edit**, **Save**, **Approve**, **History**, **Draft with AI** and **Draft all with AI**. Use **Back to scripture** to leave it.
+The older workspace is titled **Note Templates**. Open it from the **More** menu of the classic editor (see [Classic editor](#help:classic-editor)). It has the same actions: a search box, **Preview** and **Edit**, **Save**, **Approve**, **History**, **Draft with AI** and **Draft all with AI** (both greyed out there too). Use **Back to scripture** to leave it.
