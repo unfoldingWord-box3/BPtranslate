@@ -1156,8 +1156,9 @@ export default function TranslateScriptureScreen({
           paddingBlockEnd: wide ? 1.5 : "calc(12px + env(safe-area-inset-bottom))",
         }}
       >
+        {/* 16px: each button's own padding, so the row keeps its widths. */}
         <Tooltip title={canEditRole ? "" : t("flowScripture.viewOnly")}>
-          <span style={{ flex: 1, display: "flex" }}>
+          <span style={{ flex: "1 1 16px", display: "flex" }}>
             <Button
               disabled={busy || !canEditRole}
               title={
@@ -1179,7 +1180,7 @@ export default function TranslateScriptureScreen({
           </span>
         </Tooltip>
         <Tooltip title={canEditRole ? "" : t("flowScripture.viewOnly")}>
-          <span style={{ flex: 1.4, display: "flex" }}>
+          <span style={{ flex: "1.4 1 16px", display: "flex" }}>
             <Button
               disabled={busy || !canEditRole}
               title={

@@ -1907,8 +1907,9 @@ function ArticleDetail({
               paddingBlockEnd: pane ? 1.5 : "calc(12px + env(safe-area-inset-bottom))",
             }}
           >
+            {/* 32px and 16px: each button's own padding and border, so the row keeps its widths. */}
             <Tooltip title={redoBlockedReason ?? ""}>
-              <span style={{ flex: 1, display: "flex" }}>
+              <span style={{ flex: "1 1 32px", display: "flex" }}>
                 <Button
                   variant="outlined"
                   disabled={redoBlockedReason !== null || redoing || busy}
@@ -1941,7 +1942,7 @@ function ArticleDetail({
               </span>
             </Tooltip>
             <Tooltip title={approveBlockedReason ?? ""}>
-              <span style={{ flex: 1.4, display: "flex" }}>
+              <span style={{ flex: "1.4 1 16px", display: "flex" }}>
                 <Button
                   disabled={approveBlockedReason !== null || busy || redoing}
                   title={approveBlockedReason ?? t("flowWords.approveTitle")}

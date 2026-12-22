@@ -3034,8 +3034,9 @@ export default function TranslateNotesScreen({ book, chapter, verse, rowId, role
               paddingBlockEnd: rapidReady ? 1 : wide ? 1.5 : "calc(12px + env(safe-area-inset-bottom))",
             }}
           >
+            {/* 32px: the button's own padding and border, so the row keeps its widths. */}
             <Tooltip title={redoBlockedReason ?? ""}>
-              <span style={{ flex: 1, display: "flex" }}>
+              <span style={{ flex: "1 1 32px", display: "flex" }}>
                 <Button
                   variant="outlined"
                   disabled={redoBlockedReason !== null || redoing || busy}
