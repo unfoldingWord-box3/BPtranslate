@@ -3034,32 +3034,37 @@ export default function TranslateNotesScreen({ book, chapter, verse, rowId, role
               paddingBlockEnd: rapidReady ? 1 : wide ? 1.5 : "calc(12px + env(safe-area-inset-bottom))",
             }}
           >
-            <Button
-              variant="outlined"
-              disabled={redoBlockedReason !== null || redoing || busy}
-              title={redoBlockedReason ?? t("flowTranslate.redoTooltip")}
-              onClick={() => void handleRedo()}
-              startIcon={
-                <AutoAwesomeIcon
-                  sx={
-                    redoing
-                      ? { animation: "be-spin 0.8s linear infinite", "@keyframes be-spin": { to: { transform: "rotate(360deg)" } } }
-                      : undefined
+            {/* 32px: the button's own padding and border, so the row keeps its widths. */}
+            <Tooltip title={redoBlockedReason ?? ""}>
+              <span style={{ flex: "1 1 32px", display: "flex" }}>
+                <Button
+                  variant="outlined"
+                  disabled={redoBlockedReason !== null || redoing || busy}
+                  title={redoBlockedReason ?? t("flowTranslate.redoTooltip")}
+                  onClick={() => void handleRedo()}
+                  startIcon={
+                    <AutoAwesomeIcon
+                      sx={
+                        redoing
+                          ? { animation: "be-spin 0.8s linear infinite", "@keyframes be-spin": { to: { transform: "rotate(360deg)" } } }
+                          : undefined
+                      }
+                    />
                   }
-                />
-              }
-              sx={{
-                flex: 1,
-                minHeight: rapidReady ? 36 : 50,
-                borderRadius: "12px",
-                fontWeight: 700,
-                color: ACCENT,
-                borderColor: INSPIRE,
-                borderWidth: "1.5px",
-              }}
-            >
-              {t("flowTranslate.redo")}
-            </Button>
+                  sx={{
+                    flex: 1,
+                    minHeight: rapidReady ? 36 : 50,
+                    borderRadius: "12px",
+                    fontWeight: 700,
+                    color: ACCENT,
+                    borderColor: INSPIRE,
+                    borderWidth: "1.5px",
+                  }}
+                >
+                  {t("flowTranslate.redo")}
+                </Button>
+              </span>
+            </Tooltip>
             <Button
               // A chapter-wide translate run would write the AI draft into the
               // set-aside note, so the server refuses it (issue #602); so does
