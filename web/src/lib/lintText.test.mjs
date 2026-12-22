@@ -52,6 +52,25 @@ test("English reads exactly like the server's own message, for every message and
   }
 });
 
+test("note text is put in as it is, and an unclosed $t( in it cannot freeze the page", () => {
+  // i18next's own $t(nesting) scan takes twice as long for each letter here. The
+  // shorter word in English comes first so that a return of the fault fails
+  // instead of hanging: the Arabic sentences have no quote mark to stop the scan.
+  const stuck = (letters) => `$t(${"a".repeat(letters)}`;
+  for (const value of [stuck(24), stuck(40), "$& $1 $$ {{ref}} {{link}} $t(common.save)"]) {
+    for (const [code, name] of [["referenceFormat", "ref"], ["supportReferenceFormat", "link"]]) {
+      const values = { [name]: value };
+      const message = LINT_MESSAGES[code](values);
+      const started = performance.now();
+      const english = lintMessageText({ code, values, message }, en).children;
+      const ms = performance.now() - started;
+      assert.ok(ms < 200, `${code} took ${Math.round(ms)} ms`);
+      assert.equal(english, message);
+      assert.ok(lintMessageText({ code, values, message }, ar).children.includes(`\u2066${value}\u2069`));
+    }
+  }
+});
+
 test("Arabic is translated, and Latin text and brackets are held left to right", () => {
   const outsideIsolates = (s) => s.replace(/\u2066[^\u2069]*\u2069/g, "");
   for (const code of Object.keys(LINT_MESSAGES)) {

@@ -14,8 +14,14 @@ export interface LintBdiProps {
 
 // Only a string in the active language counts: falling back to the English
 // locale would lay an English sentence out right to left in Urdu or Persian.
-function translated(i18n: I18n, key: string, values?: BookLintIssue["values"]): string | null {
-  return i18n.getResource(i18n.language, "translation", key) ? i18n.t(key, values ?? {}) : null;
+//
+// The values are filled in here, not by i18n.t: they hold note text, and
+// i18next scans the finished sentence for $t(nesting) with an expression that
+// freezes the page on an unclosed "$t(" followed by a long word.
+function translated(i18n: I18n, key: string, values: BookLintIssue["values"] = {}): string | null {
+  const template: unknown = i18n.getResource(i18n.language, "translation", key);
+  if (typeof template !== "string" || !template) return null;
+  return template.replace(/\{\{\s*(\w+)\s*\}\}/g, (slot, name: string) => String(values[name] ?? slot));
 }
 
 export function lintCheckText(issue: Pick<BookLintIssue, "check" | "checkCode">, i18n: I18n): LintBdiProps {
