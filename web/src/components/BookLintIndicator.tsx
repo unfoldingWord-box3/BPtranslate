@@ -21,6 +21,7 @@ import ReportProblemOutlinedIcon from "@mui/icons-material/ReportProblemOutlined
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { useTranslation } from "react-i18next";
 import type { BookLintIssue } from "../sync/api";
+import { lintCheckText, lintMessageText } from "../lib/lintText";
 
 // Kindle warning accent (#E59D33 from CLAUDE.md brand palette), matching the
 // other "needs attention" chips (VersionIndicator's update nudge, the
@@ -54,7 +55,7 @@ export function BookLintIndicator({
   onGoToIssue,
   variant = "chip",
 }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
   // Arrow icons don't mirror on their own in a right-to-left interface.
   const chevronFlip = theme.direction === "rtl" ? { transform: "scaleX(-1)" } : undefined;
@@ -151,7 +152,7 @@ export function BookLintIndicator({
                     variant="body2"
                     sx={{ fontFamily: "monospace", fontWeight: 600, whiteSpace: "nowrap" }}
                   >
-                    {issue.ref}
+                    <bdi dir="ltr">{issue.ref}</bdi>
                   </Typography>
                   <Typography
                     variant="caption"
@@ -161,7 +162,7 @@ export function BookLintIndicator({
                     {issue.resource}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    {issue.check}
+                    <bdi {...lintCheckText(issue, i18n)} />
                   </Typography>
                 </Box>
               }
@@ -176,7 +177,7 @@ export function BookLintIndicator({
                     overflow: "hidden",
                   }}
                 >
-                  {issue.message}
+                  <bdi {...lintMessageText(issue, i18n)} />
                 </Typography>
               }
             />

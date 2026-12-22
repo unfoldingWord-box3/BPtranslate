@@ -44,25 +44,25 @@ test("the sample values cover every message the server can send", () => {
 test("English reads exactly like the server's own message, for every message and check", () => {
   for (const code of Object.keys(LINT_MESSAGES)) {
     assert.equal(en.exists(`lintFindings.message.${code}`), true, code);
-    assert.equal(lintMessageText(finding(code), en).text, LINT_MESSAGES[code](VALUES[code]));
+    assert.equal(lintMessageText(finding(code), en).children, LINT_MESSAGES[code](VALUES[code]));
   }
   for (const [checkCode, check] of Object.entries(LINT_CHECKS)) {
     assert.equal(en.exists(`lintFindings.check.${checkCode}`), true, checkCode);
-    assert.equal(lintCheckText({ checkCode, check }, en).text, check);
+    assert.equal(lintCheckText({ checkCode, check }, en).children, check);
   }
 });
 
 test("Arabic is translated, and Latin text and brackets are held left to right", () => {
   const outsideIsolates = (s) => s.replace(/\u2066[^\u2069]*\u2069/g, "");
   for (const code of Object.keys(LINT_MESSAGES)) {
-    const { text, dir } = lintMessageText(finding(code), ar);
+    const { children: text, dir } = lintMessageText(finding(code), ar);
     assert.match(text, /[\u0600-\u06FF]/, code);
     assert.doesNotMatch(outsideIsolates(text), /[A-Za-z[\]{}\\]/, code);
     assert.equal(dir, "auto");
     for (const v of Object.values(VALUES[code])) assert.ok(text.includes(`\u2066${v}\u2069`), `${code}: ${v}`);
   }
   for (const [checkCode, check] of Object.entries(LINT_CHECKS)) {
-    const { text } = lintCheckText({ checkCode, check }, ar);
+    const { children: text } = lintCheckText({ checkCode, check }, ar);
     assert.match(text, /[\u0600-\u06FF]/, checkCode);
     assert.doesNotMatch(outsideIsolates(text), /[A-Za-z]/, checkCode);
   }
@@ -70,30 +70,30 @@ test("Arabic is translated, and Latin text and brackets are held left to right",
 
 test("a code the browser does not know, or has no translation for, shows the server's English left to right", () => {
   const message = "Something new in {{ref}} $t(common.save).";
-  assert.deepEqual(lintMessageText({ code: "futureCode", values: {}, message }, ar), { text: message, dir: "ltr" });
-  assert.deepEqual(lintCheckText({ checkCode: "futureCheck", check: "99. New" }, ar), { text: "99. New", dir: "ltr" });
+  assert.deepEqual(lintMessageText({ code: "futureCode", values: {}, message }, ar), { children: message, dir: "ltr" });
+  assert.deepEqual(lintCheckText({ checkCode: "futureCheck", check: "99. New" }, ar), { children: "99. New", dir: "ltr" });
   const known = finding("referenceFormat");
-  assert.deepEqual(lintMessageText(known, fa), { text: known.message, dir: "ltr" });
+  assert.deepEqual(lintMessageText(known, fa), { children: known.message, dir: "ltr" });
 });
 
 test("a finding without a code shows its text as it is, laid out by its own language", () => {
   for (const message of ["Adapted from 2 Kings 18:13; verify Hebrew.", "تحقق من الاقتباس."]) {
-    assert.deepEqual(lintMessageText({ message }, ar), { text: message, dir: "auto" });
+    assert.deepEqual(lintMessageText({ message }, ar), { children: message, dir: "auto" });
   }
-  assert.deepEqual(lintCheckText({ check: "6. Reference" }, ar), { text: "6. Reference", dir: "ltr" });
+  assert.deepEqual(lintCheckText({ check: "6. Reference" }, ar), { children: "6. Reference", dir: "ltr" });
 });
 
 test("a stored review reason is free text, but its check name is still translated", () => {
   const row = { id: "ab12", chapter: 1, verse: 1, ref_raw: "1:1", review_kind: "quote", review_reason: "Verify." };
   const [issue] = lintTnRows([row]);
-  assert.equal(lintMessageText(issue, ar).text, "Verify.");
-  assert.match(lintCheckText(issue, ar).text, /[\u0600-\u06FF]/);
+  assert.equal(lintMessageText(issue, ar).children, "Verify.");
+  assert.match(lintCheckText(issue, ar).children, /[\u0600-\u06FF]/);
 });
 
 test("both lint lists use the translated text", () => {
   for (const file of ["components/BookLintIndicator.tsx", "components/flows/BooksScreen.tsx"]) {
     const src = read(file);
     assert.match(src, /lintMessageText\(/, file);
-    assert.doesNotMatch(src, /\{(?:i|issue)\.(?:message|check)\}/, file);
+    assert.doesNotMatch(src, /(?<!\$)\{(?:i|issue)\.(?:message|check)\}/, file);
   }
 });
