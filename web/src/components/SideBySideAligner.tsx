@@ -20,6 +20,7 @@ import type { LexiconEntry } from "../hooks/useLexicon";
 import { extractEditableText, normalizeEditable } from "../lib/usfm";
 import { useProjectConfig } from "../hooks/useProjectConfig";
 import { versionLabel } from "../lib/versionLabels";
+import { isHebrewBook } from "../lib/sourceSearch";
 
 // Separate key from the single-panel aligner's `be:alignmentHoverLink`
 // (which defaults OFF). The side-by-side popup's whole point is the
@@ -134,6 +135,7 @@ export function SideBySideAligner({
   // Arrow icons don't mirror on their own in a right-to-left interface.
   const chevronFlip = theme.direction === "rtl" ? { transform: "scaleX(-1)" } : undefined;
   const projectConfig = useProjectConfig();
+  const sourceContext = isHebrewBook(book) ? undefined : "greek";
   const [hover, setHover] = useState<HoverHighlight>(null);
   const [hoverLink, setHoverLink] = useState<boolean>(readHoverLink);
   // Hebrew lexicon tooltip on hover — default on; turn off to see only what's
@@ -263,13 +265,14 @@ export function SideBySideAligner({
           <Typography sx={{ fontWeight: 600, fontSize: 15 }}>{t("aligner.alignSideBySide")}</Typography>
           <Typography sx={{ fontSize: 12, opacity: 0.82 }}>
             {t("aligner.dualSubtitle", {
+              context: sourceContext,
               left: versionLabel(projectConfig, left.bibleVersion),
               right: versionLabel(projectConfig, right.bibleVersion),
               source: versionLabel(projectConfig, sourceLabel),
             })}
           </Typography>
           <Box sx={{ flex: 1 }} />
-          <Tooltip title={t("aligner.hebrewInfoTooltip")}>
+          <Tooltip title={t("aligner.hebrewInfoTooltip", { context: sourceContext })}>
             <Box
               component="label"
               sx={{
@@ -289,7 +292,7 @@ export function SideBySideAligner({
                 onChange={(e) => setLexInfo(e.target.checked)}
                 style={{ accentColor: "#fff", cursor: "pointer", margin: 0 }}
               />
-              {t("aligner.hebrewInfo")}
+              {t("aligner.hebrewInfo", { context: sourceContext })}
             </Box>
           </Tooltip>
           <Tooltip title={t("aligner.close")}>

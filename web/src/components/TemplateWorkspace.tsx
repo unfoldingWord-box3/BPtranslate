@@ -32,7 +32,7 @@ import { useTemplateAiDraft } from "../hooks/useTemplateAiDraft";
 import { useTemplateBulkDraft } from "../hooks/useTemplateBulkDraft";
 import { AI_NEEDS_ORG_KEY, QUICK_DRAFTS_NEED_ORG_KEY } from "../lib/aiProviderErrors";
 import { openEditorNeedsReload } from "../lib/bulkDraft";
-import { templateSupportLabel } from "../lib/templateLabels";
+import { templateMatches, templateSupportLabel, templateTypeLabel } from "../lib/templateLabels";
 import { MarkdownView } from "./MarkdownView";
 import { TemplateHistoryDialog } from "./TemplateHistoryDialog";
 import { HelpButton } from "../help/HelpButton";
@@ -89,7 +89,7 @@ export function TemplateWorkspace({ templateId, onNavigate, onBack }: Props) {
   const cfg = useProjectConfig();
   const isTranslation = isTranslationProject(cfg);
 
-  const { units, loading, error, refetch } = useTemplates(isTranslation);
+  const { units, loading, loaded, error, refetch } = useTemplates(isTranslation);
 
   const [search, setSearch] = useState("");
   const query = search.trim();
@@ -100,15 +100,7 @@ export function TemplateWorkspace({ templateId, onNavigate, onBack }: Props) {
   // Filter, then group by `type` (sheet column B) preserving server order
   // (support_ref, sheet_order). Untyped rows fall under a generic header.
   const groups = useMemo(() => {
-    const q = query.toLowerCase();
-    const matches = q
-      ? units.filter(
-          (u) =>
-            u.template_id.toLowerCase().includes(q) ||
-            u.support_ref.toLowerCase().includes(q) ||
-            (u.type ?? "").toLowerCase().includes(q),
-        )
-      : units;
+    const matches = query ? units.filter((u) => templateMatches(u, query, t)) : units;
     const map = new Map<string, TemplateUnitMeta[]>();
     for (const u of matches) {
       const key = u.type ?? "";
@@ -117,7 +109,7 @@ export function TemplateWorkspace({ templateId, onNavigate, onBack }: Props) {
       else map.set(key, [u]);
     }
     return Array.from(map.entries()).map(([type, rows]) => ({ type, rows }));
-  }, [units, query]);
+  }, [units, query, t]);
 
   const hasMatches = groups.some((g) => g.rows.length > 0);
 
@@ -332,7 +324,7 @@ export function TemplateWorkspace({ templateId, onNavigate, onBack }: Props) {
                     letterSpacing: "0.08em",
                   }}
                 >
-                  {g.type || t("templates.untyped")}
+                  {templateTypeLabel(g.type, t) || t("templates.untyped")}
                 </Typography>
                 {g.rows.map((u) => {
                   const selected = u.template_id === templateId;
@@ -429,6 +421,11 @@ export function TemplateWorkspace({ templateId, onNavigate, onBack }: Props) {
             <Typography variant="body2" color="text.secondary">
               {t("templates.selectTemplate")}
             </Typography>
+          </Stack>
+        ) : !loaded ? (
+          // In a new project the first list request creates the templates.
+          <Stack alignItems="center" sx={{ p: 4 }}>
+            <CircularProgress size={24} />
           </Stack>
         ) : (
           <TemplateEditor

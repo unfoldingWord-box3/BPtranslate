@@ -47,7 +47,7 @@ import { drafts as draftStore, type DraftRecord } from "../../sync/drafts";
 import type { TemplateUnitMeta } from "../../sync/api";
 import { AI_NEEDS_ORG_KEY, QUICK_DRAFTS_NEED_ORG_KEY } from "../../lib/aiProviderErrors";
 import { openEditorNeedsReload } from "../../lib/bulkDraft";
-import { templateSupportLabel } from "../../lib/templateLabels";
+import { templateMatches, templateSupportLabel } from "../../lib/templateLabels";
 import { DraftMissingTemplatesButton } from "../DraftMissingTemplatesButton";
 
 export interface CurateScreenProps extends FlowScreenContext {
@@ -69,7 +69,7 @@ export default function CurateScreen({ role, templateId }: CurateScreenProps) {
   const eyebrow = cfg
     ? `${cfg.languageTitle || cfg.languageName || cfg.languageCode} · ${cfg.org}`
     : t("moreTools.common.workspace");
-  const { units, loading, error, refetch } = useTemplates(isTranslation);
+  const { units, loading, loaded, error, refetch } = useTemplates(isTranslation);
 
   const [search, setSearch] = useState("");
   const [mobileView, setMobileView] = useState<MobileView>(templateId ? "editor" : "rail");
@@ -89,15 +89,8 @@ export default function CurateScreen({ role, templateId }: CurateScreenProps) {
   const approvedTally = t("moreTools.curate.approvedTally", { validated: validatedCount, total });
 
   const groups = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    const matches = q
-      ? units.filter(
-          (u) =>
-            u.template_id.toLowerCase().includes(q) ||
-            u.support_ref.toLowerCase().includes(q) ||
-            (u.type ?? "").toLowerCase().includes(q),
-        )
-      : units;
+    const q = search.trim();
+    const matches = q ? units.filter((u) => templateMatches(u, q, t)) : units;
     const map = new Map<string, TemplateUnitMeta[]>();
     for (const u of matches) {
       const arr = map.get(u.support_ref);
@@ -105,7 +98,7 @@ export default function CurateScreen({ role, templateId }: CurateScreenProps) {
       else map.set(u.support_ref, [u]);
     }
     return Array.from(map.entries()).sort(([a], [b]) => a.localeCompare(b));
-  }, [units, search]);
+  }, [units, search, t]);
 
   // Unsaved-typing tracking, mirrored from TemplateWorkspace.tsx so the rail's
   // unsaved dot and the reload guard both come from the one real signal.
@@ -405,7 +398,12 @@ export default function CurateScreen({ role, templateId }: CurateScreenProps) {
 
         {showEditor && (
           <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
-            {templateId ? (
+            {templateId && !loaded ? (
+              // In a new project the first list request creates the templates.
+              <Stack alignItems="center" sx={{ p: 4 }}>
+                <CircularProgress size={24} />
+              </Stack>
+            ) : templateId ? (
               <CurateEditor
                 key={`${templateId}#${editorReload}`}
                 templateId={templateId}
