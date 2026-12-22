@@ -6,6 +6,7 @@
 //  3. The guide validates (build-help's validateGuide: matching ids/routes across
 //     languages, images exist, links resolve).
 //  4/5. Unit tests of guideMap.ts and build-help's parseArticle.
+//  6. Bold renders — no article shows a literal `**`.
 //
 // If a "Parser rot" assertion fails, App.tsx changed shape: update the regex.
 
@@ -15,6 +16,10 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { routeKey, articlesFor, articleForRoute } from "./guideMap.ts";
 import { parseArticle, loadGuide, validateGuide } from "../../../scripts/build-help.mjs";
 
@@ -170,4 +175,18 @@ test("parseArticle errors name the file", () => {
   assert.throws(() => parseArticle("---\nid: a\ntitle: T\nbogus: 1\n---\n", "help/en/x.md"), /help\/en\/x\.md.*bogus/);
   assert.throws(() => parseArticle("---\ntitle: T\n---\n", "y.md"), /y\.md.*missing id/);
   assert.throws(() => parseArticle("---\nid: a\ntitle: T\nthis is not yaml\n---\n", "z.md"), /z\.md.*malformed/);
+});
+
+// Bold marks between a letter and punctuation (Arabic "و**+ ملاحظة**") are not
+// bold in Markdown, and the asterisks show in the Help panel (#971). Put a
+// space before the opening `**`, or start the bold text with a letter.
+test("no article shows literal ** in the Help panel", () => {
+  const bad = [];
+  for (const [lang, articles] of Object.entries(loadGuide(repoRoot))) {
+    for (const a of articles) {
+      const html = renderToStaticMarkup(createElement(ReactMarkdown, { remarkPlugins: [remarkGfm] }, a.body));
+      for (const m of html.matchAll(/.{0,30}\*\*.{0,30}/g)) bad.push(`${lang}/${a.id}: ${m[0]}`);
+    }
+  }
+  assert.deepEqual(bad, []);
 });
