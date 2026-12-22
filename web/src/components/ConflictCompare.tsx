@@ -86,6 +86,12 @@ export function displayFieldValue(value: unknown): string {
   return typeof value === "string" ? unescapeNewlines(value) : String(value);
 }
 
+// A support reference is an id, left to right in every interface: $abc would
+// show as abc$.
+function fieldValue(field: string | undefined, value: string): ReactNode {
+  return field === "support_reference" ? <bdi dir="ltr">{value}</bdi> : value;
+}
+
 // ", 2 min ago" from unix seconds; "" when absent or implausible, so the
 // heading degrades to a bare "Theirs (v6)" rather than showing a lie.
 function agoSuffix(t: TFunction, updatedAt: number | null): string {
@@ -180,7 +186,7 @@ export function ConflictColumns({
 
   // Rendered inside a ColumnShell: real text, an explicit "(empty)", or the
   // honest reason there is nothing to show. Never a blank box.
-  function theirsBody(value: string | null): ReactNode {
+  function theirsBody(value: string | null, field?: string): ReactNode {
     if (loadingTheirs) {
       return (
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -205,7 +211,7 @@ export function ConflictColumns({
         </Typography>
       );
     }
-    return value === "" ? <Box component="em">{t("flowReview.conflict.empty")}</Box> : value;
+    return value === "" ? <Box component="em">{t("flowReview.conflict.empty")}</Box> : fieldValue(field, value);
   }
 
   const twoColumn = {
@@ -249,9 +255,9 @@ export function ConflictColumns({
           </Typography>
           <Box sx={twoColumn}>
             <ColumnShell heading={t("flowReview.conflict.mine")}>
-              {f.mine || <Box component="em">{t("flowReview.conflict.empty")}</Box>}
+              {f.mine ? fieldValue(f.field, f.mine) : <Box component="em">{t("flowReview.conflict.empty")}</Box>}
             </ColumnShell>
-            <ColumnShell heading={t("flowReview.conflict.theirs")}>{theirsBody(f.theirs)}</ColumnShell>
+            <ColumnShell heading={t("flowReview.conflict.theirs")}>{theirsBody(f.theirs, f.field)}</ColumnShell>
           </Box>
         </Box>
       ))}

@@ -3555,7 +3555,8 @@
       "close": "close"
     },
     "catalogPicker": {
-      "typeToFilter": "type to filter…"
+      "typeToFilter": "type to filter…",
+      "noOptions": "No options"
     },
     "twArticle": {
       "viewOnDcs": "View on DCS",

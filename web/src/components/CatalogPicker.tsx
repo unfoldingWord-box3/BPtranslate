@@ -1,10 +1,12 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Autocomplete, Chip, TextField, Popper, useTheme, type PopperProps } from "@mui/material";
+import { isolate } from "./DraftMissingTemplatesButton";
 
 interface Props {
   value: string | null;
   options: string[];
+  /** Example id prefixes ("figs-, translate-, …"), shown left to right. */
   placeholder?: string;
   display?: (value: string | null) => string;
   size?: "small" | "medium";
@@ -83,6 +85,7 @@ export function CatalogPicker({
       options={effectiveOptions}
       PopperComponent={FixedWidthPopper}
       size="small"
+      noOptionsText={t("dialogs.catalogPicker.noOptions")}
       filterOptions={(opts, state) => {
         const q = state.inputValue.toLowerCase().trim();
         if (!q) return opts.slice(0, 50);
@@ -128,14 +131,14 @@ export function CatalogPicker({
           {...params}
           inputRef={inputRef}
           // Left to right while it holds an id, on the side the interface
-          // starts from; empty, it shows a translated placeholder.
+          // starts from. Empty, it follows the interface.
           inputProps={{
             ...params.inputProps,
             dir: params.inputProps.value ? "ltr" : undefined,
             style: { textAlign: direction === "rtl" ? "right" : "left" },
           }}
           autoFocus
-          placeholder={placeholder ?? t("dialogs.catalogPicker.typeToFilter")}
+          placeholder={placeholder ? isolate(placeholder) : t("dialogs.catalogPicker.typeToFilter")}
           variant="outlined"
           size="small"
         />

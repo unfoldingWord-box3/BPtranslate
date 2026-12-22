@@ -285,6 +285,9 @@ for (const uiLang of ["en", "ar"] as const) {
         await expectOnScreen(item, 500, `${name} from More, still a phone`);
         await resize(700);
         await expectOnScreen(item, 700, `${name} from More, buttons back on the bar`);
+        // The bar's own button leaves again, but this menu hangs from More (#990).
+        await resize(390);
+        await expectOnScreen(item, 390, `${name} from More, back on a phone`);
         await page.keyboard.press("Escape");
         await expect(menu).toHaveCount(0);
         // Closed for good: going through the phone width again reopens nothing.

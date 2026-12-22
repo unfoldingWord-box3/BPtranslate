@@ -3839,7 +3839,8 @@
       "close": "إغلاق"
     },
     "catalogPicker": {
-      "typeToFilter": "اكتب للتصفية…"
+      "typeToFilter": "اكتب للتصفية…",
+      "noOptions": "لا توجد خيارات"
     },
     "twArticle": {
       "viewOnDcs": "العرض على DCS",
