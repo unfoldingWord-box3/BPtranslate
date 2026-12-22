@@ -1721,7 +1721,10 @@ function ArticleDetail({
               <Box sx={{ minWidth: 0 }}>
                 <Typography
                   component={pane ? "h2" : "h1"}
-                  sx={{ fontSize: "1.0625rem", fontWeight: 700, m: 0 }}
+                  // The title is in the source language. fit-content keeps it at the
+                  // start edge of the header when the interface runs the other way.
+                  dir="auto"
+                  sx={{ fontSize: "1.0625rem", fontWeight: 700, m: 0, width: "fit-content", maxWidth: "100%" }}
                   noWrap
                 >
                   {sourceTitle}

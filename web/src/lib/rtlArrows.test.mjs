@@ -29,11 +29,12 @@ test("every left/right arrow icon on the flows screens mirrors in a right-to-lef
   assert.deepEqual(unflipped, [], "add sx={chevronFlip} (see TranslateScriptureScreen.tsx)");
 });
 
-test("source-language text on Questions and Notes sets its own direction", () => {
+test("source-language text on Questions, Notes and Words sets its own direction", () => {
   for (const [file, expr, count] of [
     ["TranslateQuestionsScreen.tsx", "{sourceText}", 1],
     ["TranslateQuestionsScreen.tsx", '{unescapeNewlines(r?.question) || "—"}', 2],
     ["TranslateNotesScreen.tsx", "{unescapeNewlines(englishNote)}", 1],
+    ["TranslateWordsScreen.tsx", "{sourceTitle}\n", 1],
   ]) {
     const before = read(`${FLOWS}/${file}`).split(expr).slice(0, -1);
     assert.equal(before.length, count, `Parser rot: ${expr} in ${file}`);
