@@ -9,7 +9,7 @@
 // semantics. Matches the mockup's `.panel.collapsed .panel-body { display:none }`.
 
 import type { ReactNode } from "react";
-import { Box, IconButton, Tooltip, Typography } from "@mui/material";
+import { Box, IconButton, Tooltip, Typography, useTheme } from "@mui/material";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
@@ -45,6 +45,9 @@ export function PanelChrome({
   children,
 }: PanelChromeProps) {
   const { t } = useTranslation();
+  const theme = useTheme();
+  // Arrow icons don't mirror on their own in a right-to-left interface.
+  const chevronFlip = theme.direction === "rtl" ? { transform: "scaleX(-1)" } : undefined;
   const drag = useLayoutDrag();
   const dragging = drag?.draggedPanelId === panelId;
   // Panel titles come from a dedicated `panelTitle.*` namespace keyed by panel
@@ -135,7 +138,7 @@ export function PanelChrome({
           sx={{ marginInlineStart: "auto", p: 0 }}
         >
           {minimized ? (
-            <ChevronRightIcon sx={{ fontSize: 14 }} />
+            <ChevronRightIcon sx={{ fontSize: 14, ...chevronFlip }} />
           ) : (
             <ExpandMoreIcon sx={{ fontSize: 14 }} />
           )}

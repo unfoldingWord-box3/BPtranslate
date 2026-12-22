@@ -2775,6 +2775,13 @@
       "colBinding": "الارتباط",
       "colStatus": "الحالة",
       "bindingNotLive": "(الارتباط غير فعّال)",
+      "poolStatus": {
+        "available": "متاحة",
+        "claimed": "مُطالَب بها",
+        "provisioning": "قيد التجهيز",
+        "failed": "فشل",
+        "retired": "خارج الخدمة"
+      },
       "dialogRegisterTitle": "تسجيل خانة في المجموعة الاحتياطية",
       "dialogClaimTitle": "مطالبة بخانة لمنظمة",
       "bindingName": "اسم ارتباط D1",

@@ -130,6 +130,9 @@ export function SideBySideAligner({
   onNextVerse,
 }: Props) {
   const { t } = useTranslation();
+  const theme = useTheme();
+  // Arrow icons don't mirror on their own in a right-to-left interface.
+  const chevronFlip = theme.direction === "rtl" ? { transform: "scaleX(-1)" } : undefined;
   const projectConfig = useProjectConfig();
   const [hover, setHover] = useState<HoverHighlight>(null);
   const [hoverLink, setHoverLink] = useState<boolean>(readHoverLink);
@@ -225,7 +228,7 @@ export function SideBySideAligner({
                   size="small"
                   sx={{ color: "inherit", "&.Mui-disabled": { color: "rgba(255,255,255,0.3)" } }}
                 >
-                  <KeyboardArrowLeftIcon fontSize="small" />
+                  <KeyboardArrowLeftIcon fontSize="small" sx={chevronFlip} />
                 </IconButton>
               </span>
             </Tooltip>
@@ -252,7 +255,7 @@ export function SideBySideAligner({
                   size="small"
                   sx={{ color: "inherit", "&.Mui-disabled": { color: "rgba(255,255,255,0.3)" } }}
                 >
-                  <KeyboardArrowRightIcon fontSize="small" />
+                  <KeyboardArrowRightIcon fontSize="small" sx={chevronFlip} />
                 </IconButton>
               </span>
             </Tooltip>

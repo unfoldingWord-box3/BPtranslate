@@ -15,6 +15,7 @@ import {
   MenuItem,
   Tooltip,
   Typography,
+  useTheme,
 } from "@mui/material";
 import ReportProblemOutlinedIcon from "@mui/icons-material/ReportProblemOutlined";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
@@ -54,6 +55,9 @@ export function BookLintIndicator({
   variant = "chip",
 }: Props) {
   const { t } = useTranslation();
+  const theme = useTheme();
+  // Arrow icons don't mirror on their own in a right-to-left interface.
+  const chevronFlip = theme.direction === "rtl" ? { transform: "scaleX(-1)" } : undefined;
   // The trigger element, held in state (callback ref) so the Menu can anchor
   // on it without reading a ref during render.
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
@@ -91,7 +95,7 @@ export function BookLintIndicator({
         <Typography variant="body2" sx={{ flex: 1 }}>
           {t("topbar.status.issuesToCleanUp", { book, count: flagCount })}
         </Typography>
-        <ChevronRightIcon sx={{ fontSize: 18, color: "text.disabled" }} />
+        <ChevronRightIcon sx={{ fontSize: 18, color: "text.disabled", ...chevronFlip }} />
       </Box>
     ) : (
       <Box ref={setAnchorEl} component="span" sx={{ display: "inline-flex" }}>

@@ -163,6 +163,14 @@ const CONTEXT_PACK_LABEL_KEYS: Record<string, string> = {
   dry_run: "moreTools.observe.contextPackStatus.dryRun",
 };
 
+const POOL_STATUS_LABEL_KEYS: Record<string, string> = {
+  available: "moreTools.observe.poolStatus.available",
+  claimed: "moreTools.observe.poolStatus.claimed",
+  provisioning: "moreTools.observe.poolStatus.provisioning",
+  failed: "moreTools.observe.poolStatus.failed",
+  retired: "moreTools.observe.poolStatus.retired",
+};
+
 // A nightly-export snapshot under book "CONTEXT" is the translation-context pack
 // (exportWorkflow.ts), not a published book; show a human label instead of the
 // raw "CONTEXT · ctx".
@@ -587,7 +595,7 @@ export default function ObserveScreen({ role, me, onNavigate }: ObserveScreenPro
           subtitle={t("moreTools.observe.nightlyRunsSub")}
           foot={
             <Typography variant="caption" color="text.secondary">
-              {t("moreTools.observe.listedVia")} <code>GET /api/exports?limit=&amp;book=</code>
+              {t("moreTools.observe.listedVia")} <code dir="ltr">GET /api/exports?limit=&amp;book=</code>
             </Typography>
           }
         >
@@ -643,14 +651,14 @@ export default function ObserveScreen({ role, me, onNavigate }: ObserveScreenPro
           >
             <Stack spacing={0.75}>
               <Typography variant="body2">
-                <strong>{t("moreTools.observe.endpointLabel")}</strong> <code>GET /api/health</code>
+                <strong>{t("moreTools.observe.endpointLabel")}</strong> <code dir="ltr">GET /api/health</code>
               </Typography>
               <Typography variant="body2">
                 <strong>{t("moreTools.observe.lastCheckLabel")}</strong> {health.time ?? "—"}
               </Typography>
               <Typography variant="body2" component="div">
                 <strong>{t("moreTools.observe.responseLabel")}</strong>{" "}
-                <Box component="span" sx={{ fontFamily: "monospace", fontSize: "0.8rem" }}>
+                <Box component="span" dir="ltr" sx={{ fontFamily: "monospace", fontSize: "0.8rem" }}>
                   {health.body ? JSON.stringify(health.body) : "—"}
                 </Box>
               </Typography>
@@ -662,7 +670,7 @@ export default function ObserveScreen({ role, me, onNavigate }: ObserveScreenPro
             subtitle={t("moreTools.observe.contextPackStatusSub")}
             foot={
               <Typography variant="caption" color="text.secondary">
-                {t("moreTools.observe.loadedVia")} <code>GET /api/translation-memory/export-status</code>
+                {t("moreTools.observe.loadedVia")} <code dir="ltr">GET /api/translation-memory/export-status</code>
               </Typography>
             }
           >
@@ -721,9 +729,9 @@ export default function ObserveScreen({ role, me, onNavigate }: ObserveScreenPro
           )}
           <Stack divider={<Box sx={{ borderBlockEnd: 1, borderColor: "divider" }} />}>
             <Stack direction="row" gap={1.5} alignItems="baseline" sx={{ py: 1 }}>
-              <Typography sx={{ fontFamily: "monospace", fontWeight: 700, minWidth: 74 }}>05:30 UTC</Typography>
+              <Typography sx={{ fontFamily: "monospace", fontWeight: 700, minWidth: 74 }}><bdi dir="ltr">05:30 UTC</bdi></Typography>
               <Typography variant="body2" component="div">
-                <strong>{t("moreTools.observe.cronExport")}</strong> — {t("moreTools.observe.cronExportDesc")} <code>live-snapshot</code>.{" "}
+                <strong>{t("moreTools.observe.cronExport")}</strong> — {t("moreTools.observe.cronExportDesc")} <code dir="ltr">live-snapshot</code>.{" "}
                 {me?.nightlyExportsEnabled ? (
                   <FlowStatusChip kind="approved" label={t("moreTools.observe.liveChip")} />
                 ) : (
@@ -732,14 +740,14 @@ export default function ObserveScreen({ role, me, onNavigate }: ObserveScreenPro
               </Typography>
             </Stack>
             <Stack direction="row" gap={1.5} alignItems="baseline" sx={{ py: 1 }}>
-              <Typography sx={{ fontFamily: "monospace", fontWeight: 700, minWidth: 74 }}>*/5 min</Typography>
+              <Typography sx={{ fontFamily: "monospace", fontWeight: 700, minWidth: 74 }}><bdi dir="ltr">*/5 min</bdi></Typography>
               <Typography variant="body2" component="div">
                 <strong>{t("moreTools.observe.cronPoll")}</strong> — {t("moreTools.observe.cronPollDesc")}{" "}
                 <FlowStatusChip kind="approved" label={t("moreTools.observe.liveChip")} />
               </Typography>
             </Stack>
             <Stack direction="row" gap={1.5} alignItems="baseline" sx={{ py: 1 }}>
-              <Typography sx={{ fontFamily: "monospace", fontWeight: 700, minWidth: 74 }}>08:00 UTC</Typography>
+              <Typography sx={{ fontFamily: "monospace", fontWeight: 700, minWidth: 74 }}><bdi dir="ltr">08:00 UTC</bdi></Typography>
               <Typography variant="body2" component="div">
                 <strong>{t("moreTools.observe.cronReimport")}</strong> — {t("moreTools.observe.cronReimportDesc")}{" "}
                 <FlowStatusChip kind="warn" label={t("moreTools.observe.dormantChip")} />
@@ -818,7 +826,7 @@ export default function ObserveScreen({ role, me, onNavigate }: ObserveScreenPro
                           <TableCell>{s.org ?? "—"}</TableCell>
                           <TableCell>{s.binding}</TableCell>
                           <TableCell>
-                            <FlowStatusChip kind={s.status === "claimed" ? "approved" : "draft"} label={`${s.status}${s.bindingLive === false ? ` ${t("moreTools.observe.bindingNotLive")}` : ""}`} />
+                            <FlowStatusChip kind={s.status === "claimed" ? "approved" : "draft"} label={`${POOL_STATUS_LABEL_KEYS[s.status] ? t(POOL_STATUS_LABEL_KEYS[s.status]) : s.status}${s.bindingLive === false ? ` ${t("moreTools.observe.bindingNotLive")}` : ""}`} />
                           </TableCell>
                         </TableRow>
                       ))}
