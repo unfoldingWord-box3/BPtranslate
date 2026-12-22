@@ -35,3 +35,5 @@ Notes work the same way: edit the note, then save it. A note card also has a but
 - The save status, the AI run menu (in a source project, an **Import** button that opens **Import from Door43**) and **Layouts**, which switch between arrangements of the three columns.
 - **More**: **Import from Door43** and **Export USFM** under **Content**; **Articles** and **Note Templates** under **Resources**; text size and interface language under **View**.
 - Your account menu.
+
+On a phone, the save status is only an icon: select it to read the status in words. The AI run menu (or **Import**) and **Layouts** are inside **More**. The chapter arrows are hidden, so change the chapter with the chapter picker.

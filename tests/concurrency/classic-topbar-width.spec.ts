@@ -1,12 +1,39 @@
 import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
-import { newUserContext } from "./helpers";
+import { closeTolerant, newUserContext } from "./helpers";
 import { ZEC_CHAPTERS } from "./chapters";
 
 const CHAPTER = ZEC_CHAPTERS.shared.chapter;
 // logos.autoFollow: the checkbox keeps this name when its label is hidden.
 const LOGOS_LABEL = { en: "auto-follow", ar: "متابعة تلقائية" };
 
-async function openClassic(browser: Browser, uiLang: string, width: number, logos = false) {
+const TEXT = {
+  en: {
+    prefs: "Preferences",
+    more: "More",
+    layouts: "Layouts",
+    classic: "Classic",
+    import: "Import",
+    ai: "Start an AI run",
+    aiItem: "Translate chapter",
+    saved: "Saved",
+    offline: "Offline",
+    goToActive: "go to active",
+  },
+  ar: {
+    prefs: "التفضيلات",
+    more: "المزيد",
+    layouts: "التخطيطات",
+    classic: "Classic",
+    import: "استيراد",
+    ai: "بدء تشغيل بالذكاء الاصطناعي",
+    aiItem: "ترجمة الأصحاح",
+    saved: "تم الحفظ",
+    offline: "غير متصل",
+    goToActive: "الانتقال إلى النشط",
+  },
+} as const;
+
+async function openClassic(browser: Browser, uiLang: "en" | "ar", width: number, logos = false, translation = false) {
   const { context } = await newUserContext(browser, "dev");
   await context.addInitScript(
     ({ lang, logos }) => {
@@ -21,12 +48,24 @@ async function openClassic(browser: Browser, uiLang: string, width: number, logo
   );
   const page = await context.newPage();
   await page.setViewportSize({ width, height: 800 });
+  if (translation) {
+    await page.route(
+      "**/api/project-config",
+      closeTolerant(page, async (route) => {
+        const response = await route.fetch();
+        const json = await response.json();
+        await route.fulfill({ response, json: { ...json, config: { ...json.config, mode: "translation" } } });
+      }),
+    );
+  }
   await page.goto(`/#/ZEC/${CHAPTER}/1`);
   const account = page.getByRole("button", { name: "D", exact: true });
   // While the chapter loads, Shell shows a shorter bar without the Import
   // button (the AI button of a source project, which global-setup seeds).
   const bar = account.locator("xpath=..");
-  await expect(bar.getByTestId("CloudDownloadIcon")).toBeVisible({ timeout: 15_000 });
+  // On a phone that button is inside More, so wait for the scripture toolbar.
+  if (width >= 600) await expect(bar.getByTestId("CloudDownloadIcon")).toBeVisible({ timeout: 15_000 });
+  else await expect(page.getByText(TEXT[uiLang].goToActive, { exact: true })).toBeVisible({ timeout: 15_000 });
   return { context, page, account, bar };
 }
 
@@ -92,6 +131,105 @@ for (const uiLang of ["en", "ar"] as const) {
         return el.clientWidth - padding - ctx.measureText(el.placeholder).width;
       });
       expect(room, "spare room around the reference hint, in px").toBeGreaterThanOrEqual(0);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+async function expectOnScreen(el: Locator, width: number, what: string) {
+  await expect(el, what).toBeVisible();
+  const box = (await el.boundingBox())!;
+  expect(box.x, `${what}: left edge`).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width, `${what}: right edge`).toBeLessThanOrEqual(width);
+}
+
+// Phone widths (#973): the pickers, the save status, More and the account circle
+// stay on the bar. The AI menu and Layouts move into More where the row has no
+// room for them.
+for (const uiLang of ["en", "ar"] as const) {
+  const text = TEXT[uiLang];
+
+  test(`classic top bar on a phone keeps its controls on screen and they open (${uiLang})`, async ({ browser }) => {
+    test.setTimeout(90_000);
+    const { context, page, account, bar } = await openClassic(browser, uiLang, 1280);
+    try {
+      for (const width of [600, 390, 360]) {
+        // A fresh load at this width, not only a resize.
+        await page.setViewportSize({ width, height: 800 });
+        await page.reload();
+        const more = bar.getByRole("button", { name: text.more, exact: true });
+        const pickers = bar.getByRole("combobox");
+        await expect(pickers).toHaveCount(2, { timeout: 15_000 });
+        await expectOnScreen(pickers.nth(0), width, `book picker at ${width}px`);
+        await expectOnScreen(pickers.nth(1), width, `chapter picker at ${width}px`);
+        await expectOnScreen(bar.getByRole("button", { name: text.saved, exact: true }), width, `status at ${width}px`);
+        await expectOnScreen(more, width, `More at ${width}px`);
+        await expectOnScreen(account, width, `account at ${width}px`);
+
+        await account.click();
+        await expectOnScreen(page.getByRole("menuitem", { name: text.prefs }), width, `account menu at ${width}px`);
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("menu")).toHaveCount(0);
+
+        await more.click();
+        await expectOnScreen(page.getByRole("menu"), width, `More menu at ${width}px`);
+        if (width === 600) {
+          await page.keyboard.press("Escape");
+          await expect(page.getByRole("menu")).toHaveCount(0);
+          await bar.getByRole("button", { name: text.layouts, exact: true }).click();
+        } else {
+          await page.getByRole("menuitem", { name: text.layouts, exact: true }).click();
+        }
+        await expectOnScreen(page.getByRole("menuitem", { name: text.classic, exact: true }), width, `Layouts at ${width}px`);
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("menu")).toHaveCount(0);
+
+        // ZEC is a source project here, so its AI button is Import.
+        if (width === 600) {
+          await bar.getByRole("button", { name: text.import, exact: true }).click();
+        } else {
+          await more.click();
+          await page.getByRole("menuitem", { name: new RegExp(`^${text.import} `) }).and(page.getByTestId("more-pipeline")).click();
+        }
+        await expect(page.getByRole("dialog")).toBeVisible();
+      }
+    } finally {
+      await context.close();
+    }
+  });
+
+  test(`classic top bar on a phone keeps the AI menu of a translation project in More (${uiLang})`, async ({ browser }) => {
+    test.setTimeout(60_000);
+    const { context, page, account, bar } = await openClassic(browser, uiLang, 390, false, true);
+    try {
+      const more = bar.getByRole("button", { name: text.more, exact: true });
+      await more.click();
+      await page.getByRole("menuitem", { name: text.ai, exact: true }).click();
+      await expectOnScreen(page.getByRole("menuitem", { name: text.aiItem }).first(), 390, "AI menu");
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("menu")).toHaveCount(0);
+      await expect(more, "focus returns to More").toBeFocused();
+      await expectOnScreen(account, 390, "account");
+    } finally {
+      await context.close();
+    }
+  });
+
+  test(`classic top bar on a phone names the save state behind its icon (${uiLang})`, async ({ browser }) => {
+    test.setTimeout(60_000);
+    const { context, page, bar } = await openClassic(browser, uiLang, 390);
+    try {
+      const status = (name: string) => bar.getByRole("button", { name, exact: true });
+      await expect(status(text.saved)).toBeVisible();
+      await context.setOffline(true);
+      await expect(status(text.offline)).toBeVisible();
+      await expect(status(text.offline).getByTestId("CloudOffIcon")).toBeVisible();
+      await status(text.offline).click();
+      await expect(page.getByRole("presentation").getByText(text.offline).first()).toBeVisible();
+      await page.keyboard.press("Escape");
+      await context.setOffline(false);
+      await expect(status(text.saved)).toBeVisible();
     } finally {
       await context.close();
     }

@@ -9,7 +9,8 @@
 // design_handoff_topbar/README.md (bundled with the originating design doc)
 // for the full spec.
 
-import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import {
   Stack,
   Typography,
@@ -28,6 +29,7 @@ import {
   ListSubheader,
   Divider,
   Switch,
+  useTheme,
 } from "@mui/material";
 import FormatSizeIcon from "@mui/icons-material/FormatSize";
 import RemoveIcon from "@mui/icons-material/Remove";
@@ -40,6 +42,7 @@ import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import MenuOpenIcon from "@mui/icons-material/MenuOpen";
 import MenuIcon from "@mui/icons-material/Menu";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
 import CloudDownloadOutlinedIcon from "@mui/icons-material/CloudDownloadOutlined";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
@@ -62,13 +65,14 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import { useTranslation } from "react-i18next";
 import { HelpContext } from "../help/HelpContext";
 import { HelpButton } from "../help/HelpButton";
-import { useProjectConfig, isTranslationProject, setProjectMode } from "../hooks/useProjectConfig";
+import { useProjectConfig, isTranslationProject, projectType, setProjectMode } from "../hooks/useProjectConfig";
 import { UI_LANGUAGES } from "../i18n";
 import { UiLangContext } from "../i18n/UiLangContext";
 import { api, isAdmin, type BookListEntry, type BookSummary, type BookLintIssue } from "../sync/api";
 import type { LayoutSpec } from "../lib/layoutSpec";
 import { BOOKS, bookName, bookAbbr, resolveBook } from "../lib/bookNames";
 import { parseReference } from "../lib/referenceParser";
+import { pipelineTrigger } from "../lib/pipelineTrigger";
 import {
   ThemeModeContext,
   FontScaleContext,
@@ -80,6 +84,8 @@ import { StatusIndicator } from "./StatusIndicator";
 import { SyncStatusBar } from "./SyncStatusBar";
 import { PipelineStatusBar, type ToastMsg } from "./PipelineStatusBar";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
+import type { PipelineMenu } from "./PipelineMenu";
+import { Expose, type OpenAiRun } from "./flows/FlowAiRunAction";
 import { LogosSyncToggle, useLogosSyncVisible } from "./LogosSyncToggle";
 
 // UI-chrome language switcher. Changing the language re-renders every t()
@@ -147,6 +153,9 @@ function LayoutSwitcher({
   closedRegions = [],
   onRestoreRegion,
   onRestoreAllRegions,
+  anchorEl,
+  onAnchorChange,
+  hideTrigger,
 }: {
   layouts: LayoutSpec[];
   userLayouts?: LayoutSpec[];
@@ -167,12 +176,14 @@ function LayoutSwitcher({
   closedRegions?: { id: string; label: string }[];
   onRestoreRegion?: (regionId: string) => void;
   onRestoreAllRegions?: () => void;
+  // The element the menu is open on, or null. TopBar holds it, because on a
+  // phone (`hideTrigger`) the menu opens from an item in More instead.
+  anchorEl: HTMLElement | null;
+  onAnchorChange: (el: HTMLElement | null) => void;
+  hideTrigger?: boolean;
 }) {
   const { t } = useTranslation();
-  // The button element, held in state (callback ref) so the Menu can anchor on
-  // it without reading a ref during render.
-  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
-  const [open, setOpen] = useState(false);
+  const close = () => onAnchorChange(null);
   if (layouts.length === 0) return null;
 
   const renderLayoutItem = (l: LayoutSpec) => (
@@ -181,7 +192,7 @@ function LayoutSwitcher({
       selected={l.id === activeLayoutId}
       onClick={() => {
         onSelectLayout(l.id);
-        setOpen(false);
+        close();
       }}
     >
       <ListItemIcon sx={{ visibility: l.id === activeLayoutId ? "visible" : "hidden" }}>
@@ -194,17 +205,18 @@ function LayoutSwitcher({
 
   return (
     <>
-      <Tooltip title={t("topbar.layouts")}>
-        <IconButton
-          ref={setAnchorEl}
-          size="small"
-          onClick={() => setOpen(true)}
-          aria-label={t("topbar.layouts")}
-        >
-          <ViewQuiltIcon fontSize="small" />
-        </IconButton>
-      </Tooltip>
-      <Menu open={open} anchorEl={anchorEl} onClose={() => setOpen(false)}>
+      {!hideTrigger && (
+        <Tooltip title={t("topbar.layouts")}>
+          <IconButton
+            size="small"
+            onClick={(e) => onAnchorChange(e.currentTarget)}
+            aria-label={t("topbar.layouts")}
+          >
+            <ViewQuiltIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+      )}
+      <Menu open={Boolean(anchorEl)} anchorEl={anchorEl} onClose={close}>
         {layouts.map(renderLayoutItem)}
         {userLayouts.length > 0 && (
           <ListSubheader sx={{ lineHeight: 2, bgcolor: "transparent" }}>
@@ -218,7 +230,7 @@ function LayoutSwitcher({
             every role. */}
         <MenuItem
           onClick={() => {
-            setOpen(false);
+            close();
             location.hash = "#/books";
           }}
         >
@@ -237,7 +249,7 @@ function LayoutSwitcher({
               key={r.id}
               onClick={() => {
                 onRestoreRegion(r.id);
-                setOpen(false);
+                close();
               }}
             >
               <ListItemIcon>
@@ -252,7 +264,7 @@ function LayoutSwitcher({
                   key="restore-all"
                   onClick={() => {
                     onRestoreAllRegions();
-                    setOpen(false);
+                    close();
                   }}
                 >
                   <ListItemIcon>
@@ -268,7 +280,7 @@ function LayoutSwitcher({
           <MenuItem
             onClick={() => {
               onResetArrangement();
-              setOpen(false);
+              close();
             }}
           >
             <ListItemIcon>
@@ -281,7 +293,7 @@ function LayoutSwitcher({
           <MenuItem
             onClick={() => {
               onSaveLayoutAs();
-              setOpen(false);
+              close();
             }}
           >
             <ListItemIcon>
@@ -294,7 +306,7 @@ function LayoutSwitcher({
           <MenuItem
             onClick={() => {
               onManageLayouts();
-              setOpen(false);
+              close();
             }}
           >
             <ListItemIcon>
@@ -321,6 +333,14 @@ const NARROW_BREAKPOINT_WITH_NAV_PX = 1040;
 // The same with the Logos control switched on: up to 1319px (Spanish, with
 // "1 unsaved" showing).
 const NARROW_BREAKPOINT_WITH_LOGOS_PX = 1320;
+// Phone widths (#973), for the bar with navigation. The collapsed row still
+// needs up to 625px (measured over the 14 languages, both project types), so it
+// gives up one thing at each of these widths. A window is 16px wider than this.
+//   1. The save status shows only its icon: the row then needs up to 579px.
+//   2. The AI menu and Layouts move into More: up to 448px.
+//   3. The chapter arrows and "ch" label go (the chapter picker does the same
+//      job): 339px, which fits a 360px phone.
+const PHONE_STEPS_PX = [680, 580, 460];
 
 // `narrow`: the bar is below `breakpointPx`. `tiny`: it is below the design's
 // 820px, where the Logos control goes too. The two are separate because
@@ -330,6 +350,7 @@ function useContainerNarrow(breakpointPx: number) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [narrow, setNarrow] = useState(false);
   const [tiny, setTiny] = useState(false);
+  const [phoneStep, setPhoneStep] = useState(0);
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof ResizeObserver === "undefined") return;
@@ -337,11 +358,12 @@ function useContainerNarrow(breakpointPx: number) {
       const width = entries[0]?.contentRect.width ?? el.clientWidth;
       setNarrow(width < breakpointPx);
       setTiny(width < NARROW_BREAKPOINT_PX);
+      setPhoneStep(PHONE_STEPS_PX.filter((px) => width < px).length);
     });
     ro.observe(el);
     return () => ro.disconnect();
   }, [breakpointPx]);
-  return [ref, narrow, tiny] as const;
+  return [ref, narrow, tiny, phoneStep] as const;
 }
 
 interface Props {
@@ -358,9 +380,13 @@ interface Props {
   // the route (status, export scope) still have a scope to name.
   showNavigation?: boolean;
   onNavigate: (book: string, chapter: number, verse?: number) => void;
-  // AI pipeline trigger — Shell renders <PipelineMenu/> and passes it through
-  // unchanged; TopBar just makes it the filled primary action.
-  pipelineMenu?: ReactNode;
+  // AI pipeline trigger: Shell renders <PipelineMenu/> with the props given
+  // here. They are empty while its button is on the bar; on a phone they hand
+  // its open function to an item in More. The menu itself stays mounted, so a
+  // dialog it has open survives turning the phone.
+  pipelineMenu?: (
+    trigger: Pick<ComponentProps<typeof PipelineMenu>, "renderTrigger" | "menuBelowEnd">,
+  ) => ReactNode;
   pipelineToast?: ToastMsg | null;
   onPipelineToastClear?: () => void;
   lintFlagIssues?: BookLintIssue[];
@@ -423,6 +449,9 @@ export function TopBar({
   onRestoreAllRegions,
 }: Props) {
   const { t } = useTranslation();
+  const theme = useTheme();
+  // Back/next arrows must mirror in RTL (MUI icons don't do it automatically).
+  const chevronFlip = theme.direction === "rtl" ? { transform: "scaleX(-1)" } : undefined;
   const [books, setBooks] = useState<BookListEntry[]>([]);
   const [summary, setSummary] = useState<BookSummary | null>(null);
   const [refInput, setRefInput] = useState("");
@@ -433,13 +462,17 @@ export function TopBar({
   const [logosVisible, setLogosVisible] = useLogosSyncVisible();
   const projectConfig = useProjectConfig();
   const showArticles = isTranslationProject(projectConfig);
-  const [containerRef, isNarrow, isTiny] = useContainerNarrow(
+  const [containerRef, isNarrow, isTiny, phoneStep] = useContainerNarrow(
     !showNavigation
       ? NARROW_BREAKPOINT_PX
       : logosVisible
         ? NARROW_BREAKPOINT_WITH_LOGOS_PX
         : NARROW_BREAKPOINT_WITH_NAV_PX,
   );
+  // Without the navigation controls the row fits a phone as it is.
+  const iconStatus = showNavigation && phoneStep >= 1;
+  const menusInMore = showNavigation && phoneStep >= 2;
+  const pickersOnly = phoneStep >= 3;
 
   // Editor/Translator mode: an admin gets an interactive toggle, everyone else
   // a read-only indicator. `isTranslationProject` already reads cfg.mode, so the
@@ -528,6 +561,19 @@ export function TopBar({
   const moreButtonRef = useRef<HTMLButtonElement>(null);
   const [langSubmenuAnchor, setLangSubmenuAnchor] = useState<null | HTMLElement>(null);
   const closeMore = () => setMoreAnchor(null);
+  // Open another menu or dialog from an item in More, on the More button.
+  // flushSync closes More first, which gives the focus back to its button, so
+  // the focus returns there again when what opens next is closed.
+  const openFromMore = (open: (anchor: HTMLElement) => void) => {
+    flushSync(closeMore);
+    if (moreButtonRef.current) open(moreButtonRef.current);
+  };
+  const [layoutsAnchor, setLayoutsAnchor] = useState<null | HTMLElement>(null);
+  // Set only while the AI menu has no button of its own on the bar. It stays
+  // null for viewers, who get no AI menu.
+  const [openAiRun, setOpenAiRunState] = useState<OpenAiRun | null>(null);
+  const setOpenAiRun = useCallback((open: OpenAiRun | null) => setOpenAiRunState(() => open), []);
+  const aiTrigger = pipelineTrigger(projectType(projectConfig));
   const readingScalePct = Math.round(scale * 100);
 
   // ── Account menu ───────────────────────────────────────────────────────
@@ -638,7 +684,7 @@ export function TopBar({
         {onToggleRail && (
           <Tooltip title={railCollapsed ? t("topbar.showVerseList") : t("topbar.hideVerseList")}>
             <IconButton size="small" onClick={onToggleRail} sx={{ ml: -0.5, flexShrink: 0 }}>
-              {railCollapsed ? <MenuIcon fontSize="small" /> : <MenuOpenIcon fontSize="small" />}
+              {railCollapsed ? <MenuIcon fontSize="small" /> : <MenuOpenIcon fontSize="small" sx={chevronFlip} />}
             </IconButton>
           </Tooltip>
         )}
@@ -719,23 +765,27 @@ export function TopBar({
           />
         </FormControl>
         <Stack direction="row" alignItems="center" spacing={0.5} sx={{ flexShrink: 0 }}>
-          <Tooltip title={t("topbar.previousChapter")}>
-            <span>
-              <IconButton
-                size="small"
-                disabled={!canPrev}
-                onClick={() => canPrev && onNavigate(book, chapterList[idx - 1])}
+          {!pickersOnly && (
+            <>
+              <Tooltip title={t("topbar.previousChapter")}>
+                <span>
+                  <IconButton
+                    size="small"
+                    disabled={!canPrev}
+                    onClick={() => canPrev && onNavigate(book, chapterList[idx - 1])}
+                  >
+                    <NavigateBeforeIcon fontSize="small" sx={chevronFlip} />
+                  </IconButton>
+                </span>
+              </Tooltip>
+              <Typography
+                variant="caption"
+                sx={{ fontFamily: "monospace", color: "text.secondary", userSelect: "none" }}
               >
-                <NavigateBeforeIcon fontSize="small" />
-              </IconButton>
-            </span>
-          </Tooltip>
-          <Typography
-            variant="caption"
-            sx={{ fontFamily: "monospace", color: "text.secondary", userSelect: "none" }}
-          >
-            {t("topbar.chapterAbbrev")}
-          </Typography>
+                {t("topbar.chapterAbbrev")}
+              </Typography>
+            </>
+          )}
           <FormControl size="small">
             <Autocomplete<string, false, true, false>
               size="small"
@@ -763,6 +813,7 @@ export function TopBar({
                   {...params}
                   inputProps={{
                     ...params.inputProps,
+                    "aria-label": t("aiStudio.chapterLabel"),
                     style: { fontFamily: "monospace", textAlign: "center" },
                   }}
                 />
@@ -770,17 +821,19 @@ export function TopBar({
               sx={{ width: 76 }}
             />
           </FormControl>
-          <Tooltip title={t("topbar.nextChapter")}>
-            <span>
-              <IconButton
-                size="small"
-                disabled={!canNext}
-                onClick={() => canNext && onNavigate(book, chapterList[idx + 1])}
-              >
-                <NavigateNextIcon fontSize="small" />
-              </IconButton>
-            </span>
-          </Tooltip>
+          {!pickersOnly && (
+            <Tooltip title={t("topbar.nextChapter")}>
+              <span>
+                <IconButton
+                  size="small"
+                  disabled={!canNext}
+                  onClick={() => canNext && onNavigate(book, chapterList[idx + 1])}
+                >
+                  <NavigateNextIcon fontSize="small" sx={chevronFlip} />
+                </IconButton>
+              </span>
+            </Tooltip>
+          )}
         </Stack>
         {!isNarrow && (
           <Tooltip title={refError ?? t("topbar.goToRefHint")} open={refError ? true : undefined}>
@@ -814,7 +867,7 @@ export function TopBar({
                           disabled={!refInput.trim()}
                           edge="end"
                         >
-                          <ArrowForwardIcon fontSize="small" />
+                          <ArrowForwardIcon fontSize="small" sx={chevronFlip} />
                         </IconButton>
                       </span>
                     </Tooltip>
@@ -847,9 +900,14 @@ export function TopBar({
         onGoToIssue={onGoToLintIssue ?? (() => {})}
         onNavigate={onNavigate}
         onRequestReload={onRequestReload}
+        compact={iconStatus}
       />
 
-      {pipelineMenu}
+      {pipelineMenu?.(
+        menusInMore
+          ? { renderTrigger: (open) => <Expose open={open} expose={setOpenAiRun} />, menuBelowEnd: true }
+          : {},
+      )}
 
       {layouts && activeLayoutId && onSelectLayout && (
         <LayoutSwitcher
@@ -863,6 +921,9 @@ export function TopBar({
           closedRegions={closedRegions}
           onRestoreRegion={onRestoreRegion}
           onRestoreAllRegions={onRestoreAllRegions}
+          anchorEl={layoutsAnchor}
+          onAnchorChange={setLayoutsAnchor}
+          hideTrigger={menusInMore}
         />
       )}
 
@@ -873,6 +934,7 @@ export function TopBar({
         ref={moreButtonRef}
         variant="outlined"
         size="small"
+        aria-label={isNarrow ? t("topbar.more.title") : undefined}
         onClick={(e) => setMoreAnchor(e.currentTarget)}
         startIcon={<AppsIcon fontSize="small" />}
         endIcon={!isNarrow ? <ArrowDropDownIcon fontSize="small" sx={{ color: "text.disabled" }} /> : undefined}
@@ -895,6 +957,37 @@ export function TopBar({
         transformOrigin={{ vertical: "top", horizontal: "right" }}
         slotProps={{ paper: { sx: { minWidth: 280 } } }}
       >
+        {menusInMore && openAiRun && (
+          <MenuItem
+            data-testid="more-pipeline"
+            onClick={() => openFromMore(openAiRun)}
+            // The second line is longer than a phone is wide.
+            sx={{ whiteSpace: "normal" }}
+          >
+            <ListItemIcon>
+              {aiTrigger.kind === "import" ? (
+                <CloudDownloadIcon fontSize="small" sx={{ color: "primary.main" }} />
+              ) : (
+                <AutoAwesomeIcon fontSize="small" sx={{ color: "primary.main" }} />
+              )}
+            </ListItemIcon>
+            {/* "Import", as on the bar's button: "Import from Door43" below is
+                another item, which opens the Books screen. */}
+            <ListItemText
+              primary={t(aiTrigger.kind === "import" ? aiTrigger.buttonKey : aiTrigger.actionKey)}
+              secondary={aiTrigger.kind === "import" ? t("pipeline.importFromDoor43Desc") : undefined}
+            />
+          </MenuItem>
+        )}
+        {menusInMore && layouts && layouts.length > 0 && activeLayoutId && onSelectLayout && (
+          <MenuItem onClick={() => openFromMore(setLayoutsAnchor)}>
+            <ListItemIcon>
+              <ViewQuiltIcon fontSize="small" sx={{ color: "text.secondary" }} />
+            </ListItemIcon>
+            <ListItemText primary={t("topbar.layouts")} />
+          </MenuItem>
+        )}
+        {menusInMore && <Divider />}
         {projectConfig && (
           <ListSubheader sx={{ lineHeight: "2em", bgcolor: "transparent" }}>
             {t("topbar.more.content")}

@@ -395,9 +395,8 @@ export function CurateEditor({
               dir="ltr"
               sx={{
                 p: 2,
-                borderInlineEnd: { md: "1px solid" },
                 borderBottom: { xs: "1px solid", md: "none" },
-                // Per breakpoint: a plain value is reset by the md border shorthand.
+                // Per breakpoint: a plain value is reset by the border shorthand above.
                 borderColor: { xs: "divider", md: "divider" },
                 bgcolor: (t) => alpha(t.palette.text.primary, 0.02),
               }}
@@ -411,8 +410,17 @@ export function CurateEditor({
               <MarkdownView markdown={unit.source_md} dir="ltr" />
             </Box>
 
-            {/* RIGHT: editable target draft, or its rendered preview */}
-            <Box sx={{ p: 2 }}>
+            {/* RIGHT: editable target draft, or its rendered preview. The line
+                between the panes is on this one, which follows the page
+                direction: the source pane's own "end" is always its right side. */}
+            <Box
+              sx={{
+                p: 2,
+                borderInlineStart: { md: "1px solid" },
+                // Per breakpoint, as above.
+                borderColor: { xs: "divider", md: "divider" },
+              }}
+            >
               <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
                 <Typography
                   variant="caption"

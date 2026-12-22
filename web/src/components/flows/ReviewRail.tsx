@@ -430,6 +430,9 @@ export function ReviewRail({
                     // palette rather than a FlowStatusChip. Full slug on hover.
                     <Box
                       component="span"
+                      // Left to right in every interface: a slug such as $abc
+                      // would show as abc$.
+                      dir="ltr"
                       title={item.typeSlug ?? undefined}
                       sx={{
                         flex: "none",

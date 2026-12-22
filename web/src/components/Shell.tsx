@@ -4319,14 +4319,15 @@ export function Shell({
           });
         }}
         onRequestReload={reloadForUpdate}
-        pipelineMenu={
+        pipelineMenu={(trigger) => (
           <PipelineMenu
+            {...trigger}
             book={book}
             chapter={chapter}
             onMessage={(msg) => pushPipelineToast(msg, "info")}
             onImported={() => void refetch()}
           />
-        }
+        )}
         pipelineToast={pipelineToast}
         onPipelineToastClear={() => setPipelineToast(null)}
         lintFlagIssues={bookLint.flagIssues}

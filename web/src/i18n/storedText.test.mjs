@@ -21,7 +21,8 @@ const ar = i18n.getFixedT("ar");
 
 const KEY = "flowVerse.detail.supportRefNotTa";
 const EN = (ref) => `Support reference "${ref}" is not a recognised tA article.`;
-const AR = (ref) => `مرجع الدعم "${ref}" ليس مقالًا معروفًا في أكاديمية الترجمة.`;
+// U+2066 … U+2069 keep a reference such as $abc in its stored order (#973).
+const AR = (ref) => `مرجع الدعم "\u2066${ref}\u2069" ليس مقالًا معروفًا في أكاديمية الترجمة.`;
 
 test("an unclosed $t( in stored text cannot freeze the page", () => {
   // One test, shortest first: a return of the fault fails on 24 letters (about a

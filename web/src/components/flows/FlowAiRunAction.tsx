@@ -41,8 +41,9 @@ export type OpenAiRun = (anchor: HTMLElement) => void;
  */
 export const FlowAccountAiRunContext = createContext<(open: OpenAiRun | null) => void>(() => {});
 
-// Hands PipelineMenu's open function to `expose` while mounted.
-function Expose({ open, expose }: { open: OpenAiRun; expose: (open: OpenAiRun | null) => void }) {
+// Hands PipelineMenu's open function to `expose` while mounted. The classic
+// TopBar uses it too, on a phone.
+export function Expose({ open, expose }: { open: OpenAiRun; expose: (open: OpenAiRun | null) => void }) {
   useEffect(() => {
     expose(open);
     return () => expose(null);
