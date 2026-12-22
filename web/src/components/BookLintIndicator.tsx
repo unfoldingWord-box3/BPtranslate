@@ -66,9 +66,12 @@ export function BookLintIndicator({
   // Nothing to clean up — stay out of the way.
   if (flagCount <= 0) return null;
 
-  const tooltip = `${flagCount} issue${flagCount === 1 ? "" : "s"} to clean up in ${book}${
-    escalateCount > 0 ? ` (+${escalateCount} integrity)` : ""
-  } — click to review`;
+  const integrity = escalateCount > 0 ? t("topbar.lint.integrity", { n: escalateCount }) : "";
+  const tooltip = t("topbar.lint.tooltip", {
+    count: flagCount,
+    book,
+    integrity: integrity && ` (+${integrity})`,
+  });
 
   const trigger =
     variant === "row" ? (
@@ -125,10 +128,10 @@ export function BookLintIndicator({
         slotProps={{ paper: { sx: { maxWidth: 420 } } }}
       >
         <Box sx={{ px: 2, py: 1 }}>
-          <Typography variant="subtitle2">{book} — issues to clean up</Typography>
+          <Typography variant="subtitle2">{t("topbar.lint.menuTitle", { book })}</Typography>
           <Typography variant="caption" color="text.secondary">
-            {flagCount} need{flagCount === 1 ? "s" : ""} a decision
-            {escalateCount > 0 ? ` · ${escalateCount} integrity` : ""}
+            {t("topbar.lint.needDecision", { count: flagCount })}
+            {integrity && ` · ${integrity}`}
           </Typography>
         </Box>
         <Divider />

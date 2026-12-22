@@ -288,6 +288,10 @@ export default function TranslateAlignScreen({
   const [lane, setLane] = useState<Lane>(LANE_LEFT);
   const targetRtl = versionIsRtl(projectConfig, lane);
   const laneLabel = versionLabel(projectConfig, lane);
+  const dualNames = {
+    left: versionLabel(projectConfig, LANE_LEFT),
+    right: versionLabel(projectConfig, LANE_RIGHT),
+  };
 
   const slice = useMemo<Slice | null>(
     () => (data ? buildSlice(data, verse, lane, sourceLane) : null),
@@ -1160,12 +1164,9 @@ export default function TranslateAlignScreen({
           keyId: "single",
         })}
         {segButton(mode === "dual", t("flowAlign.desk.dual"), () => setRouteMode("dual"), {
-          blockedReason: dualProps ? undefined : t("flowAlign.screen.noDualContent"),
+          blockedReason: dualProps ? undefined : t("flowAlign.screen.noDualContent", dualNames),
           title: dualProps
-            ? t("flowAlign.desk.dualTitle", {
-                left: versionLabel(projectConfig, LANE_LEFT),
-                right: versionLabel(projectConfig, LANE_RIGHT),
-              })
+            ? t("flowAlign.desk.dualTitle", dualNames)
             : undefined,
           keyId: "dual",
         })}

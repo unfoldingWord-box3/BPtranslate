@@ -11,7 +11,8 @@ test("Alignment's blocked lane and Dual buttons put their reason on a Tooltip", 
   const src = read("flows/TranslateAlignScreen.tsx");
   assert.match(src, /<Tooltip key=\{[^}]*\} title=\{opts\?\.blockedReason \?\? ""\}>\s*<span/);
   assert.match(src, /blockedReason: lane !== l && dirty \? t\("flowAlign\.desk\.laneSwitchBlocked"\)/);
-  assert.match(src, /blockedReason: dualProps \? undefined : t\("flowAlign\.screen\.noDualContent"\)/);
+  assert.match(src, /blockedReason: dualProps \? undefined : t\("flowAlign\.screen\.noDualContent", dualNames\)/);
+  assert.match(src, /dualNames = \{\s*left: versionLabel\(projectConfig, LANE_LEFT\),\s*right: versionLabel\(projectConfig, LANE_RIGHT\),?\s*\}/);
 });
 
 test("the review queue's blocked Preserve, Hint and Delete put their reason on a Tooltip", () => {
