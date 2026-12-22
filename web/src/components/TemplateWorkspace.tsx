@@ -12,7 +12,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import { alpha } from "@mui/material/styles";
+import { alpha, useTheme } from "@mui/material/styles";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import CheckIcon from "@mui/icons-material/Check";
 import SaveIcon from "@mui/icons-material/Save";
@@ -82,6 +82,9 @@ interface Props {
 
 export function TemplateWorkspace({ templateId, onNavigate, onBack }: Props) {
   const { t } = useTranslation();
+  const theme = useTheme();
+  // Arrow icons don't mirror on their own in a right-to-left interface.
+  const chevronFlip = theme.direction === "rtl" ? { transform: "scaleX(-1)" } : undefined;
   const cfg = useProjectConfig();
   const isTranslation = isTranslationProject(cfg);
 
@@ -226,7 +229,7 @@ export function TemplateWorkspace({ templateId, onNavigate, onBack }: Props) {
           <Stack direction="row" alignItems="center" spacing={0.5}>
             <Tooltip title={t("templates.backToScripture")}>
               <IconButton size="small" onClick={onBack} sx={{ ml: -0.5 }}>
-                <ArrowBackIcon fontSize="small" />
+                <ArrowBackIcon fontSize="small" sx={chevronFlip} />
               </IconButton>
             </Tooltip>
             <Typography variant="subtitle2" sx={{ fontWeight: 700, flex: 1 }}>

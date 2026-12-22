@@ -2583,6 +2583,13 @@
       "colBinding": "Binding",
       "colStatus": "Status",
       "bindingNotLive": "(binding not live)",
+      "poolStatus": {
+        "available": "available",
+        "claimed": "claimed",
+        "provisioning": "provisioning",
+        "failed": "failed",
+        "retired": "retired"
+      },
       "dialogRegisterTitle": "Register a spare-pool slot",
       "dialogClaimTitle": "Claim a slot for an org",
       "bindingName": "D1 binding name",

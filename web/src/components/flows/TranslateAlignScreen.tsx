@@ -108,6 +108,7 @@ import {
   Skeleton,
   Snackbar,
   Stack,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
@@ -836,35 +837,41 @@ export default function TranslateAlignScreen({
     active: boolean,
     label: string,
     onClick: () => void,
-    opts?: { disabled?: boolean; title?: string; ariaLabel?: string; keyId?: string },
+    opts?: { disabled?: boolean; blockedReason?: string; title?: string; ariaLabel?: string; keyId?: string },
   ) => (
-    <Button
-      key={opts?.keyId ?? label}
-      onClick={onClick}
-      aria-pressed={active}
-      aria-label={opts?.ariaLabel}
-      disabled={opts?.disabled}
-      title={opts?.title}
-      sx={{
-        flex: 1,
-        height: 34,
-        minHeight: 34,
-        maxHeight: 34,
-        borderRadius: "8px",
-        fontWeight: 600,
-        fontSize: "0.8rem",
-        textTransform: "none",
-        whiteSpace: "nowrap",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-        color: active ? "text.primary" : "text.secondary",
-        bgcolor: active ? "background.paper" : "transparent",
-        boxShadow: active ? "0 1px 3px rgba(1,66,99,0.15)" : "none",
-        "&:hover": { bgcolor: active ? "background.paper" : "transparent" },
-      }}
-    >
-      {label}
-    </Button>
+    // A disabled button ignores the pointer, so the reason sits on a wrapper
+    // (#974). 16px and 64px are the button's own padding and minimum width, so
+    // the row keeps its widths.
+    <Tooltip key={opts?.keyId ?? label} title={opts?.blockedReason ?? ""}>
+      <span style={{ flex: "1 1 16px", minWidth: 64, display: "flex" }}>
+        <Button
+          onClick={onClick}
+          aria-pressed={active}
+          aria-label={opts?.ariaLabel}
+          disabled={opts?.disabled || opts?.blockedReason != null}
+          title={opts?.blockedReason ?? opts?.title}
+          sx={{
+            flex: 1,
+            height: 34,
+            minHeight: 34,
+            maxHeight: 34,
+            borderRadius: "8px",
+            fontWeight: 600,
+            fontSize: "0.8rem",
+            textTransform: "none",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            color: active ? "text.primary" : "text.secondary",
+            bgcolor: active ? "background.paper" : "transparent",
+            boxShadow: active ? "0 1px 3px rgba(1,66,99,0.15)" : "none",
+            "&:hover": { bgcolor: active ? "background.paper" : "transparent" },
+          }}
+        >
+          {label}
+        </Button>
+      </span>
+    </Tooltip>
   );
 
   const topbar = (
@@ -1136,9 +1143,7 @@ export default function TranslateAlignScreen({
       >
         {([LANE_LEFT, LANE_RIGHT] as Lane[]).map((l) =>
           segButton(lane === l, versionLabel(projectConfig, l), () => setLane(l), {
-            disabled: lane !== l && dirty,
-            title:
-              lane !== l && dirty ? t("flowAlign.desk.laneSwitchBlocked") : undefined,
+            blockedReason: lane !== l && dirty ? t("flowAlign.desk.laneSwitchBlocked") : undefined,
             keyId: l,
           }),
         )}
@@ -1155,13 +1160,13 @@ export default function TranslateAlignScreen({
           keyId: "single",
         })}
         {segButton(mode === "dual", t("flowAlign.desk.dual"), () => setRouteMode("dual"), {
-          disabled: !dualProps,
+          blockedReason: dualProps ? undefined : t("flowAlign.screen.noDualContent"),
           title: dualProps
             ? t("flowAlign.desk.dualTitle", {
                 left: versionLabel(projectConfig, LANE_LEFT),
                 right: versionLabel(projectConfig, LANE_RIGHT),
               })
-            : t("flowAlign.screen.noDualContent"),
+            : undefined,
           keyId: "dual",
         })}
       </Stack>
