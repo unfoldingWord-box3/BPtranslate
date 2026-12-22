@@ -185,7 +185,7 @@ function LayoutSwitcher({
 }) {
   const { t } = useTranslation();
   const close = () => onAnchorChange(null);
-  useCloseWithAnchor(anchorEl, close);
+  const transitionDuration = useCloseWithAnchor(anchorEl, close);
   if (layouts.length === 0) return null;
 
   const renderLayoutItem = (l: LayoutSpec) => (
@@ -218,7 +218,7 @@ function LayoutSwitcher({
           </IconButton>
         </Tooltip>
       )}
-      <Menu open={Boolean(anchorEl)} anchorEl={anchorEl} onClose={close}>
+      <Menu open={Boolean(anchorEl)} anchorEl={anchorEl} onClose={close} transitionDuration={transitionDuration}>
         {layouts.map(renderLayoutItem)}
         {userLayouts.length > 0 && (
           <ListSubheader sx={{ lineHeight: 2, bgcolor: "transparent" }}>
@@ -696,6 +696,7 @@ export function TopBar({
             value={book}
             options={bookOptions.includes(book) ? bookOptions : [book, ...bookOptions]}
             disableClearable
+            noOptionsText={t("dialogs.catalogPicker.noOptions")}
             onChange={(_, v) => {
               if (!v || v === book) return;
               if (importedSet.has(v)) {
@@ -794,6 +795,7 @@ export function TopBar({
               value={String(chapter)}
               options={chapterOptions}
               disableClearable
+              noOptionsText={t("dialogs.catalogPicker.noOptions")}
               onChange={(_, v) => {
                 if (v) onNavigate(book, parseInt(v, 10));
               }}
