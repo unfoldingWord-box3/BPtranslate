@@ -84,9 +84,12 @@ interface Props {
   book: string;
   chapter: number;
   verse: number;
+  // Drops the visible "auto-follow" label where the bar is short of room; the
+  // checkbox keeps it as its accessible name.
+  compact?: boolean;
 }
 
-export function LogosSyncToggle({ book, chapter, verse }: Props) {
+export function LogosSyncToggle({ book, chapter, verse, compact = false }: Props) {
   const { t } = useTranslation();
   const [enabled, setEnabled] = useState<boolean>(() => {
     try {
@@ -157,6 +160,7 @@ export function LogosSyncToggle({ book, chapter, verse }: Props) {
       sx={{
         px: 1,
         py: 0.25,
+        flexShrink: 0,
         border: "1px solid",
         borderColor: "divider",
         borderRadius: 1,
@@ -187,10 +191,11 @@ export function LogosSyncToggle({ book, chapter, verse }: Props) {
             <Checkbox
               size="small"
               checked={enabled || warnOpen}
+              inputProps={{ "aria-label": t("logos.autoFollow") }}
               onChange={(e) => handleCheckboxChange(e.target.checked)}
             />
           }
-          label={t("logos.autoFollow")}
+          label={compact ? "" : t("logos.autoFollow")}
           sx={{
             mr: 0,
             "& .MuiFormControlLabel-label": { fontSize: 13 },

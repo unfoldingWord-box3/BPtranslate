@@ -318,21 +318,30 @@ const NARROW_BREAKPOINT_PX = 820;
 // that the account button, last in the row, was pushed off the screen (#969).
 // The rest is room for a longer status label ("1 unsaved").
 const NARROW_BREAKPOINT_WITH_NAV_PX = 1040;
+// The same with the Logos control switched on: up to 1319px (Spanish, with
+// "1 unsaved" showing).
+const NARROW_BREAKPOINT_WITH_LOGOS_PX = 1320;
 
+// `narrow`: the bar is below `breakpointPx`. `tiny`: it is below the design's
+// 820px, where the Logos control goes too. The two are separate because
+// auto-follow runs inside that control: unmounting it stops Logos from
+// following, so it must not go just because the row collapsed.
 function useContainerNarrow(breakpointPx: number) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [narrow, setNarrow] = useState(false);
+  const [tiny, setTiny] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver((entries) => {
       const width = entries[0]?.contentRect.width ?? el.clientWidth;
       setNarrow(width < breakpointPx);
+      setTiny(width < NARROW_BREAKPOINT_PX);
     });
     ro.observe(el);
     return () => ro.disconnect();
   }, [breakpointPx]);
-  return [ref, narrow] as const;
+  return [ref, narrow, tiny] as const;
 }
 
 interface Props {
@@ -424,8 +433,12 @@ export function TopBar({
   const [logosVisible, setLogosVisible] = useLogosSyncVisible();
   const projectConfig = useProjectConfig();
   const showArticles = isTranslationProject(projectConfig);
-  const [containerRef, isNarrow] = useContainerNarrow(
-    showNavigation ? NARROW_BREAKPOINT_WITH_NAV_PX : NARROW_BREAKPOINT_PX,
+  const [containerRef, isNarrow, isTiny] = useContainerNarrow(
+    !showNavigation
+      ? NARROW_BREAKPOINT_PX
+      : logosVisible
+        ? NARROW_BREAKPOINT_WITH_LOGOS_PX
+        : NARROW_BREAKPOINT_WITH_NAV_PX,
   );
 
   // Editor/Translator mode: an admin gets an interactive toggle, everyone else
@@ -817,8 +830,8 @@ export function TopBar({
             />
           </Tooltip>
         )}
-        {logosVisible && !isNarrow && (
-          <LogosSyncToggle book={book} chapter={chapter} verse={verse ?? 1} />
+        {logosVisible && !isTiny && (
+          <LogosSyncToggle book={book} chapter={chapter} verse={verse ?? 1} compact={isNarrow} />
         )}
         </>
       )}

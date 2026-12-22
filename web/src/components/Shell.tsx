@@ -726,8 +726,8 @@ export function Shell({
   // there and a 768px window would otherwise render identically to 1400px.
   // Dropping the rail is the smallest change that makes tablet meaningfully
   // narrower, and the rail — a verse-number list — is the least useful thing on
-  // a narrow screen: the TopBar's chapter/verse pickers and "go to ref" box
-  // still cover navigation.
+  // a narrow screen: the TopBar's book and chapter pickers and clicking a verse
+  // in the scripture column still cover navigation.
   //
   // The TopBar's rail toggle is SUPPRESSED in these bands (see the
   // `onToggleRail` prop at its call site) rather than left visible: a control
