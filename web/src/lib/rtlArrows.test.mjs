@@ -1,4 +1,4 @@
-// Guards for the Arabic interface on the flows screens, admin desk and classic screens (#965, #974):
+// Guards for the Arabic interface on the flows screens, admin desk and classic screens (#965, #973, #974):
 // "back" and "next" arrows mirror, text that can be in another language than the
 // interface sets its own direction, and Observe never shows a raw status code.
 
@@ -12,8 +12,9 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 const read = (rel) => readFileSync(path.join(repoRoot, rel), "utf8");
 const FLOWS = "web/src/components/flows";
 
-// Classic screens outside flows/. TopBar.tsx is not here yet: its arrows are #973.
+// Classic screens outside flows/.
 const CLASSIC = [
+  "TopBar",
   "ArticleWorkspace", "PreferencesWorkspace", "TemplateWorkspace", "SideBySideAligner", "BookLintIndicator", "PanelChrome",
 ].map((name) => `web/src/components/${name}.tsx`);
 
@@ -23,7 +24,7 @@ test("every left/right arrow icon on the flows and listed classic screens mirror
   let seen = 0;
   for (const file of [...files, ...CLASSIC]) {
     const src = read(file);
-    const found = [...src.matchAll(/<(?:Chevron(?:Left|Right)|KeyboardArrow(?:Left|Right)|Arrow(?:Back|Forward)|MenuOpen)Icon\b[\s\S]*?\/>/g)];
+    const found = [...src.matchAll(/<(?:Chevron(?:Left|Right)|KeyboardArrow(?:Left|Right)|Navigate(?:Before|Next)|Arrow(?:Back|Forward)|MenuOpen)Icon\b[\s\S]*?\/>/g)];
     if (CLASSIC.includes(file)) assert.ok(found.length > 0, `Parser rot: no arrow icon found in ${file}`);
     for (const m of found) {
       seen++;
@@ -93,4 +94,27 @@ test("Observe's code snippets read left to right in a right-to-left interface", 
   const tags = [...read(`${FLOWS}/ObserveScreen.tsx`).matchAll(/<code\b[^>]*>/g)].map((m) => m[0]);
   assert.ok(tags.length >= 4, "Parser rot: <code> not found");
   for (const tag of tags) assert.match(tag, /dir="ltr"/);
+});
+
+test("the note type chips read left to right in a right-to-left interface", () => {
+  for (const [file, expr] of [
+    ["TranslateNotesScreen.tsx", "{typeLabelOf(slug)}\n"],
+    ["ReviewRail.tsx", "{item.typeLabel}\n"],
+  ]) {
+    const before = read(`${FLOWS}/${file}`).split(expr).slice(0, -1);
+    assert.equal(before.length, 1, `Parser rot: ${expr} in ${file}`);
+    const tag = before[0].slice(before[0].lastIndexOf("<Box"));
+    assert.match(tag, /dir="ltr"/, `the type chip in ${file} needs dir="ltr", or $abc shows as abc$`);
+  }
+});
+
+test("the template editor's line sits on the pane that follows the page direction", () => {
+  const src = read(`${FLOWS}/CurateEditor.tsx`);
+  const from = src.indexOf("{/* LEFT: English source");
+  const mid = src.indexOf("{/* RIGHT: editable target");
+  assert.ok(from > 0 && mid > from, "Parser rot: source and target panes not found");
+  const tag = (at) => src.slice(at).match(/<Box\b[\s\S]*?\n {12}>|<Box\b[^\n]*>/)[0];
+  // The source pane is forced left to right, so its own "end" side is the outer edge in Arabic.
+  assert.doesNotMatch(tag(from), /borderInline/);
+  assert.match(tag(mid), /borderInlineStart/);
 });
