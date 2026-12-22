@@ -121,4 +121,38 @@ t("intra-word U+2060 joiner is NOT flagged as glued", () => {
   assert.equal(i.filter((x) => x.check === "Glued alignment").length, 0);
 });
 
+// The exact finding for every message lint can produce. `check` and `message`
+// are read by other code and shown to people, so they must not change; the codes
+// and values are what the web app translates from (#982).
+const only = (issues) => {
+  assert.equal(issues.length, 1);
+  return issues[0];
+};
+const ALT = "express it in active form Alternate translation: x";
+const FULL_FINDINGS = [
+  ["bad reference", { ref_raw: "1:1-" }, { check: "6. Reference", checkCode: "reference", ref: "1:1-", code: "referenceFormat", values: { ref: "1:1-" }, message: "Reference '1:1-' is not a valid format." }],
+  ["bad support link", { support_reference: "figs-x" }, { check: "7. SupportReference", checkCode: "supportReference", code: "supportReferenceFormat", values: { link: "figs-x" }, message: "SupportReference 'figs-x' is not a valid rc:// link." }],
+  ["closing bracket", { note: "text] more" }, { check: "13. Paired Square Bracket", checkCode: "pairedBracket", code: "bracketCloseUnmatched", values: { token: "]", pos: 5 }, message: "Closing bracket ']' at character 5 has no matching opening bracket." }],
+  ["opening bracket", { note: "see [[13:1" }, { check: "13. Paired Square Bracket", checkCode: "pairedBracket", code: "bracketOpenUnmatched", values: { token: "[[", pos: 5 }, message: "Opening bracket '[[' at character 5 has no matching closing bracket." }],
+  ["bracket sizes", { note: "[ word ]]" }, { check: "13. Paired Square Bracket", checkCode: "pairedBracket", code: "bracketSizeMismatch", values: { open: "[", openPos: 1, close: "]]", closePos: 8 }, message: "Opening bracket '[' at character 1 is closed by ']]' at character 8; bracket sizes must match." }],
+  ["alternate label", { note: ALT }, { check: "12. Alternate translation Label", checkCode: "alternateLabel", code: "altLabelNoPunctuation", values: {}, message: "An 'Alternate translation' label has no sentence punctuation before it." }],
+  ["adapted, no reason", { review_kind: "adapted", review_reason: null }, { check: "Adapted note — verify", checkCode: "adaptedNote", code: "adaptedNote", values: {}, message: "Adapted from a parallel passage — verify the Hebrew quote and wording." }],
+  ["adapted, stored reason has no code", { review_kind: "adapted", review_reason: "Look." }, { check: "Adapted note — verify", checkCode: "adaptedNote", message: "Look." }],
+];
+for (const [name, row, expected] of FULL_FINDINGS) {
+  t(`exact finding: ${name}`, () => {
+    assert.deepEqual(only(lintTnRows([tn(row)])), { bucket: "flag", ref: "1:1", rowId: "abcd", ...expected });
+  });
+}
+t("exact finding: unclosed footnote and glued alignment", () => {
+  assert.deepEqual(only(lintUsfmVerses([verseFromUsfm("\\c 1\n\\p\n\\v 1 word \\f + \\ft a note end\n")])), {
+    check: "6. Footnote Syntax", checkCode: "footnote", bucket: "escalate", ref: "1:1",
+    code: "footnoteUnclosed", values: { n: 1 }, message: "1 unclosed footnote(s) (\\f without \\f*).",
+  });
+  assert.deepEqual(only(lintUsfmVerses([verseFromUsfm(`\\c 1\n\\p\n\\v 1 \\zaln-s |x-strong="H1" x-content="את${MAQQEF}דבר"\\*\\w word\\w*\\zaln-e\\*\n`)])), {
+    check: "Glued alignment", checkCode: "gluedAlignment", bucket: "escalate", ref: "1:1",
+    code: "gluedAlignment", values: {}, message: "alignment milestone x-content spans a maqqef/minus (two source words glued into one).",
+  });
+});
+
 console.log(`\n${passed} lint tests passed`);

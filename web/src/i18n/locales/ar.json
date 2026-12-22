@@ -2140,6 +2140,29 @@
     "aiDraftsReady_other": "{{count}} مسودة ذكاء اصطناعي جاهزة",
     "review": "مراجعة"
   },
+  "lintFindings": {
+    "check": {
+      "reference": "6. المرجع",
+      "supportReference": "7. مرجع الدعم",
+      "pairedBracket": "13. أزواج الأقواس المربعة",
+      "alternateLabel": "12. عبارة الترجمة البديلة",
+      "adaptedNote": "ملاحظة مُكيَّفة — تحقّق منها",
+      "footnote": "6. صيغة الحاشية",
+      "gluedAlignment": "محاذاة ملتصقة"
+    },
+    "message": {
+      "bracketCloseUnmatched": "قوس الإغلاق «\u2066{{token}}\u2069» عند الحرف \u2066{{pos}}\u2069 ليس له قوس فتح مطابق.",
+      "bracketOpenUnmatched": "قوس الفتح «\u2066{{token}}\u2069» عند الحرف \u2066{{pos}}\u2069 ليس له قوس إغلاق مطابق.",
+      "bracketSizeMismatch": "قوس الفتح «\u2066{{open}}\u2069» عند الحرف \u2066{{openPos}}\u2069 يقابله قوس الإغلاق «\u2066{{close}}\u2069» عند الحرف \u2066{{closePos}}\u2069؛ يجب أن يتساوى عدد الأقواس في الجهتين.",
+      "altLabelNoPunctuation": "لا توجد علامة ترقيم تنهي الجملة قبل عبارة «\u2066Alternate translation\u2069».",
+      "referenceFormat": "صيغة المرجع «\u2066{{ref}}\u2069» غير صالحة.",
+      "supportReferenceFormat": "مرجع الدعم «\u2066{{link}}\u2069» ليس رابط \u2066rc://\u2069 صالحًا.",
+      "adaptedNote": "مُكيَّفة من مقطع موازٍ — تحقّق من الاقتباس العبري ومن الصياغة.",
+      "footnoteUnclosed": "عدد الحواشي غير المغلقة: \u2066{{n}}\u2069 (\u2066\\f\u2069 بلا \u2066\\f*\u2069).",
+      "footnoteExtraClose": "عدد علامات إغلاق الحواشي الزائدة: \u2066{{n}}\u2069 (\u2066\\f*\u2069 بلا \u2066\\f\u2069).",
+      "gluedAlignment": "قيمة \u2066x-content\u2069 في علامة المحاذاة تتضمن شرطة مقاف أو علامة ناقص (كلمتان من النص المصدر ملتصقتان في كلمة واحدة)."
+    }
+  },
   "flowBooks": {
     "title": "الأسفار",
     "subFallback": "استيراد الأسفار وإدارتها",

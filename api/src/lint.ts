@@ -25,6 +25,58 @@ export interface LintIssue {
   ref: string; // chapter:verse (or chapter) for navigation
   rowId?: string; // TN row id (for jump-to-note)
   message: string;
+  // For the web app to show the finding in the reader's language: a stable code
+  // for the check, and one for the message with the values in it. `code` and
+  // `values` are absent when the message is free text (a stored review reason).
+  checkCode: LintCheckCode;
+  code?: LintMessageCode;
+  values?: Record<string, string | number>;
+}
+
+// Check code -> DCS check name. Like the message codes below, these codes are
+// keys in the web locales (lintFindings.check.*, lintFindings.message.*): don't
+// rename one, and give a new one its en and ar text (web lintText.test.mjs).
+export const LINT_CHECKS = {
+  reference: "6. Reference",
+  supportReference: "7. SupportReference",
+  pairedBracket: "13. Paired Square Bracket",
+  alternateLabel: "12. Alternate translation Label",
+  adaptedNote: "Adapted note — verify",
+  footnote: "6. Footnote Syntax",
+  gluedAlignment: "Glued alignment",
+} as const;
+export type LintCheckCode = keyof typeof LINT_CHECKS;
+
+// Message code -> the English message, built from its values.
+export const LINT_MESSAGES = {
+  bracketCloseUnmatched: (v: { token: string; pos: number }) =>
+    `Closing bracket '${v.token}' at character ${v.pos} has no matching opening bracket.`,
+  bracketOpenUnmatched: (v: { token: string; pos: number }) =>
+    `Opening bracket '${v.token}' at character ${v.pos} has no matching closing bracket.`,
+  bracketSizeMismatch: (v: { open: string; openPos: number; close: string; closePos: number }) =>
+    `Opening bracket '${v.open}' at character ${v.openPos} is closed by '${v.close}' at character ${v.closePos}; bracket sizes must match.`,
+  altLabelNoPunctuation: (_: Record<string, never>) =>
+    "An 'Alternate translation' label has no sentence punctuation before it.",
+  referenceFormat: (v: { ref: string }) => `Reference '${v.ref}' is not a valid format.`,
+  supportReferenceFormat: (v: { link: string }) => `SupportReference '${v.link}' is not a valid rc:// link.`,
+  adaptedNote: (_: Record<string, never>) =>
+    "Adapted from a parallel passage — verify the Hebrew quote and wording.",
+  footnoteUnclosed: (v: { n: number }) => `${v.n} unclosed footnote(s) (\\f without \\f*).`,
+  footnoteExtraClose: (v: { n: number }) => `${v.n} extra footnote close(s) (\\f* without \\f).`,
+  gluedAlignment: (_: Record<string, never>) =>
+    "alignment milestone x-content spans a maqqef/minus (two source words glued into one).",
+};
+export type LintMessageCode = keyof typeof LINT_MESSAGES;
+
+type LintText = Required<Pick<LintIssue, "code" | "values" | "message">>;
+
+function lintText<C extends LintMessageCode>(code: C, values: Parameters<(typeof LINT_MESSAGES)[C]>[0]): LintText {
+  const build = LINT_MESSAGES[code] as (v: typeof values) => string;
+  return { code, values, message: build(values) };
+}
+
+function lintCheck(checkCode: LintCheckCode): Pick<LintIssue, "check" | "checkCode"> {
+  return { check: LINT_CHECKS[checkCode], checkCode };
 }
 
 const REFERENCE_RE = /^(?:front:intro|\d+:intro|\d+:front|\d+:\d+(?:[,-][\d,:-]*\d+)*)$/;
@@ -33,8 +85,8 @@ const ALT_LABEL_RE = /Alternat(?:e|ive)( *)([Tt])ranslation/g;
 
 // Port of validate_tn_files.py validate_paired_square_brackets. Returns the
 // human-readable problems with `[ ]` nesting in a note.
-function bracketProblems(note: string): string[] {
-  const out: string[] = [];
+function bracketProblems(note: string): LintText[] {
+  const out: LintText[] = [];
   const stack: Array<{ len: number; pos: number }> = [];
   let i = 0;
   while (i < note.length) {
@@ -50,19 +102,19 @@ function bracketProblems(note: string): string[] {
     if (ch === "[") {
       stack.push({ len: runLen, pos: i });
     } else if (stack.length === 0) {
-      out.push(`Closing bracket '${token}' at character ${i + 1} has no matching opening bracket.`);
+      out.push(lintText("bracketCloseUnmatched", { token, pos: i + 1 }));
     } else {
       const open = stack.pop()!;
       if (open.len !== runLen) {
         out.push(
-          `Opening bracket '${"[".repeat(open.len)}' at character ${open.pos + 1} is closed by '${token}' at character ${i + 1}; bracket sizes must match.`,
+          lintText("bracketSizeMismatch", { open: "[".repeat(open.len), openPos: open.pos + 1, close: token, closePos: i + 1 }),
         );
       }
     }
     i = j;
   }
   for (const open of stack) {
-    out.push(`Opening bracket '${"[".repeat(open.len)}' at character ${open.pos + 1} has no matching closing bracket.`);
+    out.push(lintText("bracketOpenUnmatched", { token: "[".repeat(open.len), pos: open.pos + 1 }));
   }
   return out;
 }
@@ -71,15 +123,15 @@ function bracketProblems(note: string): string[] {
 // a label whose preceding text has no sentence terminator (the auto-fix can't
 // know which punctuation belongs there). Spacing/spelling/case are auto-fixed at
 // export, so they are not reported here.
-function altLabelProblems(note: string): string[] {
-  const out: string[] = [];
+function altLabelProblems(note: string): LintText[] {
+  const out: LintText[] = [];
   for (const m of note.matchAll(ALT_LABEL_RE)) {
     const start = m.index ?? 0;
     if (start === 0) continue;
     const precedingTwo = note.slice(Math.max(0, start - 2), start);
     if (precedingTwo === "  ") continue; // double-space → auto-fixed at export
     if (!/^[^a-z] $/.test(precedingTwo)) {
-      out.push("An 'Alternate translation' label has no sentence punctuation before it.");
+      out.push(lintText("altLabelNoPunctuation", {}));
     }
   }
   return out;
@@ -90,17 +142,17 @@ export function lintTnRows(rows: TnRow[]): LintIssue[] {
   for (const r of rows) {
     const ref = r.ref_raw;
     if (r.ref_raw && !REFERENCE_RE.test(r.ref_raw)) {
-      issues.push({ check: "6. Reference", bucket: "flag", ref, rowId: r.id, message: `Reference '${r.ref_raw}' is not a valid format.` });
+      issues.push({ ...lintCheck("reference"), bucket: "flag", ref, rowId: r.id, ...lintText("referenceFormat", { ref: r.ref_raw }) });
     }
     if (r.support_reference && !SUPPORT_REFERENCE_RE.test(r.support_reference)) {
-      issues.push({ check: "7. SupportReference", bucket: "flag", ref, rowId: r.id, message: `SupportReference '${r.support_reference}' is not a valid rc:// link.` });
+      issues.push({ ...lintCheck("supportReference"), bucket: "flag", ref, rowId: r.id, ...lintText("supportReferenceFormat", { link: r.support_reference }) });
     }
     const note = r.note ?? "";
-    for (const msg of bracketProblems(note)) {
-      issues.push({ check: "13. Paired Square Bracket", bucket: "flag", ref, rowId: r.id, message: msg });
+    for (const text of bracketProblems(note)) {
+      issues.push({ ...lintCheck("pairedBracket"), bucket: "flag", ref, rowId: r.id, ...text });
     }
-    for (const msg of altLabelProblems(note)) {
-      issues.push({ check: "12. Alternate translation Label", bucket: "flag", ref, rowId: r.id, message: msg });
+    for (const text of altLabelProblems(note)) {
+      issues.push({ ...lintCheck("alternateLabel"), bucket: "flag", ref, rowId: r.id, ...text });
     }
     // Workflow-only review flag for adapted/migrated notes (review_kind set).
     // Not a DCS check — surfaces the human-verify queue in the same chip.
@@ -108,11 +160,11 @@ export function lintTnRows(rows: TnRow[]): LintIssue[] {
     // jump-to-note loads the chapter parsed from this ref).
     if (r.review_kind) {
       issues.push({
-        check: "Adapted note — verify",
+        ...lintCheck("adaptedNote"),
         bucket: "flag",
         ref: `${r.chapter}:${r.verse}`,
         rowId: r.id,
-        message: r.review_reason ?? "Adapted from a parallel passage — verify the Hebrew quote and wording.",
+        ...(r.review_reason == null ? lintText("adaptedNote", {}) : { message: r.review_reason }),
       });
     }
   }
@@ -197,18 +249,18 @@ export function lintUsfmVerses(verses: VerseRow[]): LintIssue[] {
     const delta = footnoteDelta(vos);
     if (delta !== 0) {
       issues.push({
-        check: "6. Footnote Syntax",
+        ...lintCheck("footnote"),
         bucket: "escalate",
         ref,
-        message: delta > 0 ? `${delta} unclosed footnote(s) (\\f without \\f*).` : `${-delta} extra footnote close(s) (\\f* without \\f).`,
+        ...(delta > 0 ? lintText("footnoteUnclosed", { n: delta }) : lintText("footnoteExtraClose", { n: -delta })),
       });
     }
     if (hasGluedMilestone(vos)) {
       issues.push({
-        check: "Glued alignment",
+        ...lintCheck("gluedAlignment"),
         bucket: "escalate",
         ref,
-        message: "alignment milestone x-content spans a maqqef/minus (two source words glued into one).",
+        ...lintText("gluedAlignment", {}),
       });
     }
   }

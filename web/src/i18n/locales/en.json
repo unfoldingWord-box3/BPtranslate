@@ -2012,6 +2012,29 @@
       }
     }
   },
+  "lintFindings": {
+    "check": {
+      "reference": "6. Reference",
+      "supportReference": "7. SupportReference",
+      "pairedBracket": "13. Paired Square Bracket",
+      "alternateLabel": "12. Alternate translation Label",
+      "adaptedNote": "Adapted note — verify",
+      "footnote": "6. Footnote Syntax",
+      "gluedAlignment": "Glued alignment"
+    },
+    "message": {
+      "bracketCloseUnmatched": "Closing bracket '{{token}}' at character {{pos}} has no matching opening bracket.",
+      "bracketOpenUnmatched": "Opening bracket '{{token}}' at character {{pos}} has no matching closing bracket.",
+      "bracketSizeMismatch": "Opening bracket '{{open}}' at character {{openPos}} is closed by '{{close}}' at character {{closePos}}; bracket sizes must match.",
+      "altLabelNoPunctuation": "An 'Alternate translation' label has no sentence punctuation before it.",
+      "referenceFormat": "Reference '{{ref}}' is not a valid format.",
+      "supportReferenceFormat": "SupportReference '{{link}}' is not a valid rc:// link.",
+      "adaptedNote": "Adapted from a parallel passage — verify the Hebrew quote and wording.",
+      "footnoteUnclosed": "{{n}} unclosed footnote(s) (\\f without \\f*).",
+      "footnoteExtraClose": "{{n}} extra footnote close(s) (\\f* without \\f).",
+      "gluedAlignment": "alignment milestone x-content spans a maqqef/minus (two source words glued into one)."
+    }
+  },
   "flowBooks": {
     "title": "Books",
     "subFallback": "Import and manage books",
