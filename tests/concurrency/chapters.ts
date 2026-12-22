@@ -91,6 +91,7 @@ export const ZEC_CHAPTERS = {
       "flows-unsaved-toast.spec.ts",
       "phone-header-title.spec.ts",
       "legacy-flow-redirects.spec.ts",
+      "classic-topbar-width.spec.ts",
       // These three reach it through global-setup's RTL_FIXTURE.
       "rtl-direction.spec.ts",
       "notes-arabic-size.spec.ts",
@@ -99,7 +100,8 @@ export const ZEC_CHAPTERS = {
     why:
       "The original save-race chapter: the s* specs race edits on ZEC 6:1 notes, one at a time " +
       "(one Playwright worker). global-setup's RTL fixture rewrites ULT 6:1 as Arabic and note " +
-      "f66i (6:11) as Arabic, which nothing else writes.",
+      "f66i (6:11) as Arabic, which nothing else writes. classic-topbar-width only measures the " +
+      "top bar and writes nothing.",
   },
   offline: {
     chapter: 7,
