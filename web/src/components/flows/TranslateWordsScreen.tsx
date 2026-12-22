@@ -146,6 +146,7 @@ import {
   Snackbar,
   Stack,
   TextField,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
@@ -1906,53 +1907,61 @@ function ArticleDetail({
               paddingBlockEnd: pane ? 1.5 : "calc(12px + env(safe-area-inset-bottom))",
             }}
           >
-            <Button
-              variant="outlined"
-              disabled={redoBlockedReason !== null || redoing || busy}
-              title={redoBlockedReason ?? t("flowWords.redoTitle")}
-              onClick={() => void handleRedo()}
-              startIcon={
-                <AutoAwesomeIcon
-                  sx={
-                    redoing
-                      ? {
-                          animation: "be-spin 0.8s linear infinite",
-                          "@keyframes be-spin": { to: { transform: "rotate(360deg)" } },
-                        }
-                      : undefined
+            <Tooltip title={redoBlockedReason ?? ""}>
+              <span style={{ flex: 1, display: "flex" }}>
+                <Button
+                  variant="outlined"
+                  disabled={redoBlockedReason !== null || redoing || busy}
+                  title={redoBlockedReason ?? t("flowWords.redoTitle")}
+                  onClick={() => void handleRedo()}
+                  startIcon={
+                    <AutoAwesomeIcon
+                      sx={
+                        redoing
+                          ? {
+                              animation: "be-spin 0.8s linear infinite",
+                              "@keyframes be-spin": { to: { transform: "rotate(360deg)" } },
+                            }
+                          : undefined
+                      }
+                    />
                   }
-                />
-              }
-              sx={{
-                flex: 1,
-                minHeight: 50,
-                borderRadius: "12px",
-                fontWeight: 700,
-                color: ACCENT,
-                borderColor: INSPIRE,
-                borderWidth: "1.5px",
-              }}
-            >
-              {redoing ? t("flowWords.redrafting") : t("flowWords.redo")}
-            </Button>
-            <Button
-              disabled={approveBlockedReason !== null || busy || redoing}
-              title={approveBlockedReason ?? t("flowWords.approveTitle")}
-              onClick={() => void handleApprove()}
-              startIcon={<CheckIcon />}
-              sx={{
-                flex: 1.4,
-                minHeight: 50,
-                borderRadius: "12px",
-                fontWeight: 700,
-                bgcolor: ok.main,
-                color: "#fff",
-                "&:hover": { bgcolor: ok.main, filter: "brightness(0.95)" },
-                "&.Mui-disabled": { bgcolor: skip.soft, color: skip.ink },
-              }}
-            >
-              {t("common.approve")}
-            </Button>
+                  sx={{
+                    flex: 1,
+                    minHeight: 50,
+                    borderRadius: "12px",
+                    fontWeight: 700,
+                    color: ACCENT,
+                    borderColor: INSPIRE,
+                    borderWidth: "1.5px",
+                  }}
+                >
+                  {redoing ? t("flowWords.redrafting") : t("flowWords.redo")}
+                </Button>
+              </span>
+            </Tooltip>
+            <Tooltip title={approveBlockedReason ?? ""}>
+              <span style={{ flex: 1.4, display: "flex" }}>
+                <Button
+                  disabled={approveBlockedReason !== null || busy || redoing}
+                  title={approveBlockedReason ?? t("flowWords.approveTitle")}
+                  onClick={() => void handleApprove()}
+                  startIcon={<CheckIcon />}
+                  sx={{
+                    flex: 1,
+                    minHeight: 50,
+                    borderRadius: "12px",
+                    fontWeight: 700,
+                    bgcolor: ok.main,
+                    color: "#fff",
+                    "&:hover": { bgcolor: ok.main, filter: "brightness(0.95)" },
+                    "&.Mui-disabled": { bgcolor: skip.soft, color: skip.ink },
+                  }}
+                >
+                  {t("common.approve")}
+                </Button>
+              </span>
+            </Tooltip>
           </Stack>
         </Box>
       )}
