@@ -66,6 +66,7 @@ import { useTranslation } from "react-i18next";
 import { HelpContext } from "../help/HelpContext";
 import { HelpButton } from "../help/HelpButton";
 import { useProjectConfig, isTranslationProject, projectType, setProjectMode } from "../hooks/useProjectConfig";
+import { useCloseWithAnchor } from "../hooks/useCloseWithAnchor";
 import { UI_LANGUAGES } from "../i18n";
 import { UiLangContext } from "../i18n/UiLangContext";
 import { api, isAdmin, type BookListEntry, type BookSummary, type BookLintIssue } from "../sync/api";
@@ -184,14 +185,7 @@ function LayoutSwitcher({
 }) {
   const { t } = useTranslation();
   const close = () => onAnchorChange(null);
-  // The menu closes when its button leaves the bar: with nothing to hang from
-  // it would jump to the corner of the window (#988).
-  const closeWithButton = useCallback(
-    (button: HTMLButtonElement | null) => {
-      if (!button) onAnchorChange(null);
-    },
-    [onAnchorChange],
-  );
+  useCloseWithAnchor(anchorEl, close);
   if (layouts.length === 0) return null;
 
   const renderLayoutItem = (l: LayoutSpec) => (
@@ -216,7 +210,6 @@ function LayoutSwitcher({
       {!hideTrigger && (
         <Tooltip title={t("topbar.layouts")}>
           <IconButton
-            ref={closeWithButton}
             size="small"
             onClick={(e) => onAnchorChange(e.currentTarget)}
             aria-label={t("topbar.layouts")}

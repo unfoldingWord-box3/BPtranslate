@@ -503,7 +503,7 @@ export function SyncStatusBar({ onNavigate, hideInlineChip, hideFloating, flowRo
             variant="caption"
             sx={{ fontFamily: "monospace", display: "block" }}
           >
-            {formatDraftMeta(d.meta, t)}
+            <bdi>{formatDraftMeta(d.meta, t)}</bdi>
           </Typography>
         ))}
       </Stack>
@@ -548,7 +548,7 @@ export function SyncStatusBar({ onNavigate, hideInlineChip, hideFloating, flowRo
           {activeDrafts.map((d) => (
             <MenuItem key={d.key} onClick={() => navigateToDraft(d.meta)} dense>
               <ListItemText
-                primary={formatDraftMeta(d.meta, t)}
+                primary={<bdi>{formatDraftMeta(d.meta, t)}</bdi>}
                 secondary={draftPreviewLine(d)}
                 primaryTypographyProps={{ sx: { fontFamily: "monospace", fontSize: 13 } }}
                 secondaryTypographyProps={{
@@ -769,7 +769,7 @@ export function SyncStatusBar({ onNavigate, hideInlineChip, hideFloating, flowRo
                           fontFamily: "monospace",
                         }}
                       >
-                        {formatDraftMeta(d.meta, t)}
+                        <bdi>{formatDraftMeta(d.meta, t)}</bdi>
                       </Typography>
                       {d.quarantined && (
                         <Typography

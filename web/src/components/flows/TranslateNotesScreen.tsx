@@ -2673,7 +2673,7 @@ export default function TranslateNotesScreen({ book, chapter, verse, rowId, role
         ) : typeFilter && visibleIdx.length === 0 ? (
           <Alert severity="info">
             {t("flowTranslate.noTypeNotesKeepGoing", {
-              type: typeLabelOf(typeFilter),
+              type: isolate(typeLabelOf(typeFilter)),
               book,
               chapter,
               allTypes: t("flowTranslate.allTypes"),
@@ -3619,7 +3619,7 @@ export default function TranslateNotesScreen({ book, chapter, verse, rowId, role
             ) : typeFilter && visibleIdx.length === 0 ? (
               <Typography variant="body2" color="text.secondary" sx={{ mx: 0.25 }}>
                 {t("flowTranslate.noTypeNotes", {
-                  type: typeLabelOf(typeFilter),
+                  type: isolate(typeLabelOf(typeFilter)),
                   book,
                   chapter,
                 })}
