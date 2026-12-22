@@ -223,7 +223,8 @@ export default function CurateScreen({ role, templateId }: CurateScreenProps) {
               flexDirection: "column",
               minHeight: 0,
               border: { xs: "none", md: "1px solid" },
-              borderColor: "divider",
+              // Per breakpoint: a plain value is reset by the md border shorthand.
+              borderColor: { xs: "divider", md: "divider" },
               borderRadius: { md: 1 },
               overflow: "hidden",
             }}
