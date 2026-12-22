@@ -281,6 +281,7 @@ function QaPair({
         </Box>
         {sourceText ? (
           <Typography
+            dir="auto"
             sx={{ color: "text.secondary", fontSize: "0.94rem", lineHeight: 1.5, whiteSpace: "pre-wrap" }}
           >
             {sourceText}
@@ -1275,6 +1276,7 @@ export default function TranslateQuestionsScreen({
           <Typography
             variant="body2"
             color="text.secondary"
+            dir={r?.question ? "auto" : undefined}
             sx={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
           >
             {unescapeNewlines(r?.question) || "—"}
@@ -1489,6 +1491,7 @@ export default function TranslateQuestionsScreen({
                       <Typography
                         variant="body2"
                         color="text.secondary"
+                        dir={r?.question ? "auto" : undefined}
                         sx={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
                       >
                         {unescapeNewlines(r?.question) || "—"}
@@ -1628,7 +1631,7 @@ export default function TranslateQuestionsScreen({
             {!focusMode && (
               <Stack direction="row" justifyContent="space-between" spacing={1.25}>
                 <Button
-                  startIcon={<ChevronLeftIcon />}
+                  startIcon={<ChevronLeftIcon sx={chevronFlip} />}
                   disabled={cursor === 0}
                   onClick={() => setCursor((c) => Math.max(0, c - 1))}
                   sx={{ minHeight: 44, color: "text.secondary", fontWeight: 700 }}
@@ -1636,7 +1639,7 @@ export default function TranslateQuestionsScreen({
                   {t("flowQuestions.previous")}
                 </Button>
                 <Button
-                  endIcon={<ChevronRightIcon />}
+                  endIcon={<ChevronRightIcon sx={chevronFlip} />}
                   disabled={cursor >= total - 1}
                   onClick={() => setCursor((c) => Math.min(total - 1, c + 1))}
                   sx={{ minHeight: 44, color: "text.secondary", fontWeight: 700 }}
@@ -1678,7 +1681,7 @@ export default function TranslateQuestionsScreen({
               }}
               sx={{ bgcolor: skip.soft, width: 34, height: 34, flex: "none" }}
             >
-              <ChevronLeftIcon fontSize="small" />
+              <ChevronLeftIcon fontSize="small" sx={chevronFlip} />
             </IconButton>
             <Box sx={isTabletUp ? { minWidth: 0 } : PHONE_TITLE_SX}>
               <Typography component="h1" sx={{ fontSize: "1.0625rem", fontWeight: 700, m: 0 }}>

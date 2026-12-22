@@ -158,6 +158,9 @@ const CONTEXT_PACK_LABEL_KEYS: Record<string, string> = {
   never: "moreTools.observe.contextPackStatus.never",
   failed: "moreTools.observe.contextPackStatus.failed",
   shrink_refused: "moreTools.observe.contextPackStatus.shrinkRefused",
+  queued: "moreTools.observe.contextPackStatus.queued",
+  no_content: "moreTools.observe.contextPackStatus.noContent",
+  dry_run: "moreTools.observe.contextPackStatus.dryRun",
 };
 
 // A nightly-export snapshot under book "CONTEXT" is the translation-context pack
@@ -676,7 +679,7 @@ export default function ObserveScreen({ role, me, onNavigate }: ObserveScreenPro
                       label={
                         contextPack.status === "success" && contextPack.sha
                           ? t("moreTools.observe.readySha", { sha: contextPack.sha })
-                          : `${contextPack.status}${contextPack.failureReason ? ` — ${contextPack.failureReason}` : ""}`
+                          : `${contextPackLabel}${contextPack.failureReason ? ` — ${contextPack.failureReason}` : ""}`
                       }
                     />
                   ) : (

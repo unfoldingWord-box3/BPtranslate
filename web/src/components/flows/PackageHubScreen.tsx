@@ -168,6 +168,7 @@ interface SurfaceRowProps {
 // state it used to read directly (`cardSx`) is now an explicit prop, same
 // pattern as QaPair in TranslateQuestionsScreen.tsx.
 function SurfaceRow({ title, subText, onClick, cardSx, expanded, expandable, disabled }: SurfaceRowProps) {
+  const theme = useTheme();
   return (
     <ButtonBase
       onClick={onClick}
@@ -199,7 +200,8 @@ function SurfaceRow({ title, subText, onClick, cardSx, expanded, expandable, dis
           color: "text.secondary",
           flex: "none",
           transition: "transform 0.15s ease",
-          transform: expanded ? "rotate(90deg)" : "none",
+          // Closed, it points the way the text runs; open, it points down.
+          transform: expanded ? "rotate(90deg)" : theme.direction === "rtl" ? "rotate(180deg)" : "none",
         }}
       />
     </ButtonBase>
@@ -222,6 +224,8 @@ interface ChapterListProps {
 // props.
 function ChapterList({ countOf, unit, href, wide, chapters }: ChapterListProps) {
   const { t } = useTranslation();
+  const theme = useTheme();
+  const chevronFlip = theme.direction === "rtl" ? { transform: "scaleX(-1)" } : undefined;
   return (
     <Stack
       spacing={0.75}
@@ -266,7 +270,7 @@ function ChapterList({ countOf, unit, href, wide, chapters }: ChapterListProps) 
                 : t(`flowVerse.hub.chapterUnit.${unit}`, { count: n })}
             </Typography>
             {!empty && (
-              <ChevronRightIcon fontSize="small" sx={{ color: "text.secondary", flex: "none" }} />
+              <ChevronRightIcon fontSize="small" sx={{ color: "text.secondary", flex: "none", ...chevronFlip }} />
             )}
           </ButtonBase>
         );
@@ -590,6 +594,7 @@ function LifecycleCard({ book, name, chapters, admin, wide, cardSx }: LifecycleC
 
 export default function PackageHubScreen({ book, role, lastPosition }: PackageHubScreenProps) {
   const theme = useTheme();
+  const chevronFlip = theme.direction === "rtl" ? { transform: "scaleX(-1)" } : undefined;
   const { t } = useTranslation();
   const { skip } = theme.palette.flows;
   // md+ (>=900px): the surface cards flow into the grid-3 desk (file header).
@@ -699,7 +704,7 @@ export default function PackageHubScreen({ book, role, lastPosition }: PackageHu
               }}
               sx={{ bgcolor: skip.soft, width: 34, height: 34, flex: "none" }}
             >
-              <ChevronLeftIcon fontSize="small" />
+              <ChevronLeftIcon fontSize="small" sx={chevronFlip} />
             </IconButton>
             <Box sx={{ minWidth: 0 }}>
               <Typography component="h1" sx={{ fontSize: "1.0625rem", fontWeight: 700, m: 0 }}>

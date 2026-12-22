@@ -370,6 +370,7 @@ interface BookItem {
 export default function TranslateWordsScreen({ role, book }: TranslateWordsScreenProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const chevronFlip = theme.direction === "rtl" ? { transform: "scaleX(-1)" } : undefined;
   const dark = theme.palette.mode === "dark";
   const INSPIRE = "#31ADE3";
   const { skip } = theme.palette.flows;
@@ -815,7 +816,7 @@ export default function TranslateWordsScreen({ role, book }: TranslateWordsScree
           />
         )}
         <FlowStatusChip kind={chip.kind} label={chip.label} />
-        <ChevronRightIcon fontSize="small" sx={{ color: "text.secondary", flex: "none" }} />
+        <ChevronRightIcon fontSize="small" sx={{ color: "text.secondary", flex: "none", ...chevronFlip }} />
       </Box>
     );
   };
@@ -901,7 +902,7 @@ export default function TranslateWordsScreen({ role, book }: TranslateWordsScree
               }}
               sx={{ bgcolor: skip.soft, width: 34, height: 34, flex: "none" }}
             >
-              <ChevronLeftIcon fontSize="small" />
+              <ChevronLeftIcon fontSize="small" sx={chevronFlip} />
             </IconButton>
             <Box sx={{ minWidth: 0 }}>
               <Typography component="h1" sx={{ fontSize: "1.0625rem", fontWeight: 700, m: 0 }}>
@@ -1081,6 +1082,7 @@ function ArticleDetail({
   const { t } = useTranslation();
   const pane = variant === "pane";
   const theme = useTheme();
+  const chevronFlip = theme.direction === "rtl" ? { transform: "scaleX(-1)" } : undefined;
   const dark = theme.palette.mode === "dark";
   const HL = dark ? "rgba(49, 173, 227, 0.26)" : "rgba(49, 173, 227, 0.18)";
   const INSPIRE = "#31ADE3";
@@ -1713,13 +1715,16 @@ function ArticleDetail({
                   onClick={onBack}
                   sx={{ bgcolor: skip.soft, width: 34, height: 34, flex: "none" }}
                 >
-                  <ChevronLeftIcon fontSize="small" />
+                  <ChevronLeftIcon fontSize="small" sx={chevronFlip} />
                 </IconButton>
               )}
               <Box sx={{ minWidth: 0 }}>
                 <Typography
                   component={pane ? "h2" : "h1"}
-                  sx={{ fontSize: "1.0625rem", fontWeight: 700, m: 0 }}
+                  // The title is in the source language. fit-content keeps it at the
+                  // start edge of the header when the interface runs the other way.
+                  dir="auto"
+                  sx={{ fontSize: "1.0625rem", fontWeight: 700, m: 0, width: "fit-content", maxWidth: "100%" }}
                   noWrap
                 >
                   {sourceTitle}
