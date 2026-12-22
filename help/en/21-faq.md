@@ -33,7 +33,7 @@ The app does not overwrite their work. A banner or window tells you, and you cho
 Approve marks a note, question or verse as finished and checked. Only approved notes and questions are published to Door43. See [Notes](#help:notes).
 
 ## How do I get a new AI draft for a note?
-On the Notes screen, select **Redo**. The AI works in the background and the new draft appears when it is ready. See [Notes](#help:notes).
+In a translation project, open the Notes screen on a wide screen and select **Rapid check**. Check the note, then select **Redo with AI**. The AI works in the background and the new draft appears when it is ready. If the note is approved, take the approval back first. The **Redo** button works only on a chapter's introduction note for now. See [Notes](#help:notes).
 
 ## Some words in my verse became "unaligned". Why?
 Changing words in a verse can remove their link to the original words. Open the Alignment screen and link them again. See [Word alignment](#help:alignment).

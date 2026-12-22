@@ -34,7 +34,7 @@ To write your note:
 4. When it is right, select **Save & Approve** at the bottom. This saves and marks the note approved.
 
 The other two buttons at the bottom:
-- **Redo** asks the AI for a fresh draft. It works in the background and the new draft appears when ready. It needs a quote and a support reference on the note.
+- **Redo** asks the AI for a fresh draft. For now it works only on a chapter's introduction note (**1 intro** in the list), in a translation project. There it works in the background and the new draft appears when ready. On every other note the button is greyed out, because it can't use your organization's AI key yet. To get a new draft of one of those notes, check it in Rapid check and select **Redo with AI** (see **Check several notes at once** below). On a smaller screen, open the note in the [Classic editor](#help:classic-editor) and select **Re-run AI**. That button shows only on a note that has had an AI or Aquifer draft.
 - **Not needed** sets the note aside when it does not need translating. It goes to the trash. Until the nightly publish you can bring it back in the [Review queue](#help:review-queue). After that it is deleted for good. If someone else changed the note and your screen does not show their change yet, it is not set aside: the app reloads it and tells you, so you can read their change first.
 
 An icon next to the verse opens the verse view. See [Verse view](#help:verse-view).
@@ -110,7 +110,7 @@ In a translation project it is a sparkle icon, **Start an AI run**. It opens a m
 
 After **Translate chapter** or **Translate questions**, a confirm window opens: type a chapter or a range under **Chapter or range** and press **Start**.
 
-A **Translate chapter** run does not redraft notes that are already approved. It keeps them as they are, and when the run ends a banner lists them. To get a new AI draft for an approved note, use **Redo** on that note. If the AI returns a note unchanged from the English, that draft is not applied: the note keeps its text, and a banner lists it.
+A **Translate chapter** run does not redraft notes that are already approved. It keeps them as they are, and when the run ends a banner lists them. To get a new AI draft for an approved note, take the approval back first: in Rapid check, click its filled circle. Then check the note and select **Redo with AI**. If the AI returns a note unchanged from the English, that draft is not applied: the note keeps its text, and a banner lists it.
 
 In a source project, one that does not translate from another language (such as unfoldingWord's English), the icon is a download icon, **Import from Door43**. It opens the import window straight away, with no menu.
 

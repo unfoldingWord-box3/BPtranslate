@@ -30,7 +30,7 @@ Each item has a chip for its state.
 3. To approve many at once, select **Approve all notes (N)** (or **Approve all questions (N)**) above the queue. If some fail, the message tells you which one failed first. AI drafts nobody changed that are approved this way are not used as AI examples, because nobody read them one by one. Items someone edited still count. To make an unchanged draft count, approve it on its own. Approvals made with Approve all before this change still count.
 
 More tools on a note card:
-- **✨ Suggest** asks the AI for a draft. The draft goes into the editor. Select **Save** to keep it. It needs a quote and a support reference.
+- **✨ Suggest** is for asking the AI for a draft of the note, but it is switched off for now. The button is greyed out, because it can't use your organization's AI key yet. Point at it to see the reason. For other ways to get a new AI draft of a note, see [Notes](#help:notes).
 - **Template** inserts a curated template for the note's support reference.
 - **Preserve** marks the note to survive future AI runs. **Hint** sends it to the next AI run as a hint.
 - **Trash** moves a note to the trash. **Restore** brings it back, but only until the nightly publish: that night the trash is emptied and its notes are deleted for good. A note you set aside with **Not needed** on the Notes screen is in the trash too.
