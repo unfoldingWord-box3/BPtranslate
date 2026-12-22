@@ -45,6 +45,7 @@ export const ZEC_CHAPTERS = {
       "legacy-flow-redirects.spec.ts",
       "rtl-direction.spec.ts",
       "ws-first-load.spec.ts",
+      "notes-ai-menu-width.spec.ts",
     ],
     why:
       "Read-only screens: ULT alignment hover (ZEC 1:1 has 16 Hebrew words), verse view, " +

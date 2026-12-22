@@ -1,4 +1,4 @@
-// Guards for the Arabic interface on the flows screens, admin desk and classic screens (#965, #973, #974, #988):
+// Guards for the Arabic interface on the flows screens, admin desk and classic screens (#965, #973, #974, #988, #990):
 // "back" and "next" arrows mirror, text that can be in another language than the
 // interface sets its own direction, and Observe never shows a raw status code.
 
@@ -139,6 +139,32 @@ test("support references and note types read left to right in a right-to-left in
     const labels = read(`web/src/components/${file}`).match(/<bdi>\{templateSupportLabel\([^}]*\)\}<\/bdi>/g) ?? [];
     assert.equal(labels.length, count, `the template labels in ${file} need <bdi>`);
   }
+});
+
+test("the last support references read left to right in a right-to-left interface", () => {
+  // Read from the code in #990: each could show $abc as abc$.
+  const notes = read(`${FLOWS}/TranslateNotesScreen.tsx`);
+  for (const key of ["noTypeNotes", "noTypeNotesKeepGoing"]) {
+    assert.match(notes, new RegExp(`"flowTranslate\\.${key}", \\{\\s*type: isolate\\(typeLabelOf\\(typeFilter\\)\\)`), key);
+  }
+  // An unsaved template is named by its support reference or by the translated
+  // "(built-in)", so the direction follows the text.
+  const sync = read("web/src/components/SyncStatusBar.tsx");
+  const names = sync.split("formatDraftMeta(d.meta, t)").length - 1;
+  assert.equal(names, 3, "Parser rot: unsaved names in SyncStatusBar.tsx");
+  assert.equal(sync.split("<bdi>{formatDraftMeta(d.meta, t)}</bdi>").length - 1, names, "unsaved names need <bdi>");
+  // The conflict compare: both sides of the support reference, and no other field.
+  const compare = read("web/src/components/ConflictCompare.tsx");
+  assert.match(compare, /field === "support_reference" \? <bdi dir="ltr">\{value\}<\/bdi> : value/);
+  assert.match(compare, /\{f\.mine \? fieldValue\(f\.field, f\.mine\)/);
+  assert.match(compare, /theirsBody\(f\.theirs, f\.field\)/);
+});
+
+test("the article picker's empty states read right in Arabic", () => {
+  const src = read("web/src/components/CatalogPicker.tsx");
+  assert.match(src, /noOptionsText=\{t\("dialogs\.catalogPicker\.noOptions"\)\}/);
+  // The hint is a list of id prefixes ("figs-, translate-, …").
+  assert.match(src, /placeholder=\{placeholder \? isolate\(placeholder\) :/);
 });
 
 test("the template editor's line sits on the pane that follows the page direction", () => {
