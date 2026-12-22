@@ -925,7 +925,13 @@ export function App() {
             }}
           />
         ) : loc.view === "review" ? (
-          <ReviewQueue book={loc.book} chapter={loc.chapter} onNavigate={navigate} />
+          <ReviewQueue
+            book={loc.book}
+            chapter={loc.chapter}
+            onNavigate={navigate}
+            username={auth.kind === "ready" ? auth.me?.username ?? null : null}
+            onLogout={handleSignOut}
+          />
         ) : loc.view === "ai" ||
           loc.view === "style" ||
           loc.view === "curate" ||

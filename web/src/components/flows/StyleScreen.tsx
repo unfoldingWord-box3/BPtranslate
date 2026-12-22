@@ -611,7 +611,7 @@ export default function StyleScreen({ role, me }: StyleScreenProps) {
   // fires whenever either consumer previously needed it.
   const exportStatusState = useContextExportStatus(role !== "viewer" || memoryAvailable);
 
-  const [current, setCurrent] = useState<SectionKey>("qa");
+  const [current, setCurrent] = useState<SectionKey | null>(null);
   // The prefs editors keep unsaved typing in the drafts store (#909); warn
   // before a reload or tab close like the other draft-keeping screens.
   // `false`: this page holds no unsaved state outside that store; the guard
@@ -630,6 +630,8 @@ export default function StyleScreen({ role, me }: StyleScreenProps) {
     ...(memoryAvailable ? MEMORY_SECTION_LABELS : []),
     ...ALWAYS_SECTION_LABELS,
   ];
+  // Until a section is picked, highlight the one at the top of the page.
+  const highlighted = current ?? sectionLabels[0].key;
 
   const eyebrow = cfg
     ? `${cfg.languageTitle || cfg.languageName || cfg.languageCode} · ${cfg.org}`
@@ -679,7 +681,7 @@ export default function StyleScreen({ role, me }: StyleScreenProps) {
             }}
           >
             {sectionLabels.map(({ key, labelKey }) => {
-              const selected = key === current;
+              const selected = key === highlighted;
               return (
                 <Box
                   key={key}

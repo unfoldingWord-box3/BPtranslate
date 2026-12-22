@@ -104,6 +104,9 @@ export interface ReviewQueueProps {
   book: string;
   chapter: number;
   onNavigate: (book: string, chapter: number, verse?: number) => void;
+  // Passed on to the TopBar's account menu.
+  username: string | null;
+  onLogout: () => void;
 }
 
 // "quote", "quote and occurrence" — names what conflicted, nothing more.
@@ -137,7 +140,7 @@ function sortOrderAfter(list: QueueRow[], refId: string): number {
   return (targetSort + nextSort) / 2;
 }
 
-export function ReviewQueue({ book, chapter, onNavigate }: ReviewQueueProps) {
+export function ReviewQueue({ book, chapter, onNavigate, username, onLogout }: ReviewQueueProps) {
   const { t } = useTranslation();
   const { band } = useLayoutBand();
   const isPhone = band === "phone";
@@ -1183,7 +1186,14 @@ export function ReviewQueue({ book, chapter, onNavigate }: ReviewQueueProps) {
   if (status === "idle" || status === "loading") {
     return (
       <Stack sx={{ height: "100%", minHeight: 0 }}>
-        <TopBar book={book} chapter={chapter} showNavigation={false} onNavigate={onNavigate} />
+        <TopBar
+          book={book}
+          chapter={chapter}
+          showNavigation={false}
+          onNavigate={onNavigate}
+          username={username}
+          onLogout={onLogout}
+        />
         <Stack alignItems="center" justifyContent="center" sx={{ flex: 1 }}>
           <CircularProgress />
         </Stack>
@@ -1193,7 +1203,14 @@ export function ReviewQueue({ book, chapter, onNavigate }: ReviewQueueProps) {
   if (status === "error" || !data) {
     return (
       <Stack sx={{ height: "100%", minHeight: 0 }}>
-        <TopBar book={book} chapter={chapter} showNavigation={false} onNavigate={onNavigate} />
+        <TopBar
+          book={book}
+          chapter={chapter}
+          showNavigation={false}
+          onNavigate={onNavigate}
+          username={username}
+          onLogout={onLogout}
+        />
         <Box sx={{ p: 3 }}>
           <Alert severity="error">{t("flowScripture.loadError", { book, chapter })}</Alert>
         </Box>
@@ -1293,7 +1310,14 @@ export function ReviewQueue({ book, chapter, onNavigate }: ReviewQueueProps) {
 
   return (
     <Stack sx={{ height: "100%", minHeight: 0 }}>
-      <TopBar book={book} chapter={chapter} showNavigation={false} onNavigate={onNavigate} />
+      <TopBar
+        book={book}
+        chapter={chapter}
+        showNavigation={false}
+        onNavigate={onNavigate}
+        username={username}
+        onLogout={onLogout}
+      />
       <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", pb: isPhone ? 12 : 0 }}>
         {chapterLock && (
           <Box sx={{ px: 2, pt: 1.5 }}>
