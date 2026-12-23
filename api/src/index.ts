@@ -459,7 +459,7 @@ async function runScheduledTick(controller: ScheduledController, env: Env, _ctx:
       }
       // validateAndMerge has no effect today: it only allows runPostExport for
       // resources listed in VALIDATORS (postExport.ts), and that list is empty.
-      // The export pushes branches and opens PRs; this app does not merge them.
+      // Book exports push branches and open PRs; this app does not merge them.
       // Manual /api/exports/run leaves the flag unset unless the caller sends
       // it, so a test export would not start a merge if the list were refilled.
       //
