@@ -9,6 +9,8 @@ build/
 .env
 .env.*
 !.env.example
+# Committed, no secrets: local wrangler settings (#997). api/.env.local stays ignored.
+!/api/.env
 *.log
 .DS_Store
 Thumbs.db
