@@ -96,8 +96,9 @@ jobs:
 
       # Uses the wrangler pinned in api/devDependencies (not a separate action)
       # so CI matches a local `wrangler deploy`. NO --env: the default env in
-      # wrangler.toml is the dev worker (`bptranslate-dev`, no crons, dev
-      # D1). Adding `--env production` here would ship prod — don't.
+      # wrangler.toml is the dev worker (`bptranslate-dev`, dev D1, two crons:
+      # the daily context export and the 5-minute poll, but no nightly DCS
+      # export). Adding `--env production` here would ship prod — don't.
       #
       # Worker secrets are NOT touched here, and they are per-script: the ones
       # uploaded to `bptranslate` do not carry over to the dev worker.
