@@ -235,7 +235,7 @@ Highlights that bite repeatedly:
   an approved template reach AI drafts (#707). Before that it was deliberately absent so dev
   exports failed closed as `no_service_token`; the trade accepted is that a manual export from
   the public dev app now writes real Door43 repos (`DCS_EXPORT_OWNER` is the same in both envs;
-  the dev worker still has no crons). Known consequence of the empty `SUPER_ADMINS`: the pool routes are
+  the dev worker still has no nightly export cron). Known consequence of the empty `SUPER_ADMINS`: the pool routes are
   super-admin-only, so on the *deployed* dev worker they 403 for everyone — pool flows are
   local-dev-only until that's revisited (#81/#182). One accepted risk, decided 2026-08-17
   (PR #180 review, issue #182): `ALLOWED_ORIGINS=""` on the dev worker falls back to localhost
