@@ -27,6 +27,6 @@
     "@cloudflare/workers-types": "^4.20250101.0",
     "@types/js-yaml": "^4.0.9",
     "typescript": "^5.5.0",
-    "wrangler": "^4.90.0"
+    "wrangler": "^4.129.1"
   }
 }

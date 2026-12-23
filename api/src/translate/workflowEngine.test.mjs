@@ -670,7 +670,8 @@ test("engine: the decrypted key appears in nothing the runtime persists, even wh
 
   // And the engine's own on-disk instance state (params, step outputs, errors).
   await s.engine.dispose();
-  const blobs = persistedBlobs(s.persistDir);
+  // The engine writes under workflows/; the same root also holds D1 and R2.
+  const blobs = persistedBlobs(join(s.persistDir, "workflows"));
   assert.ok(blobs.length > 0, "the engine really wrote instance state to disk");
   for (const blob of blobs) {
     assert.ok(!blob.includes(SCRUB_KEY), "the engine persisted the decrypted key to disk");
