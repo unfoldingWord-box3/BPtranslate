@@ -22,7 +22,7 @@ const RunBody = z.object({
   dryDcs: z.boolean().optional(),
   // Opt-in to the post-export validate-and-merge orchestrator. Defaults
   // unset (= false) so a manual single-book test export doesn't trigger
-  // the real auto-merge workflow on DCS. The 06:00 UTC cron passes true.
+  // the real auto-merge workflow on DCS. The 05:30 UTC cron passes true.
   validateAndMerge: z.boolean().optional(),
   // First-class ExportWorkflow mode: skip verse+article phases; export only
   // the translation-context pack (same durable bindings / retries / admin auth).

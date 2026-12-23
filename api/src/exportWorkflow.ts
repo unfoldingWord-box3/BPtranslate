@@ -123,8 +123,9 @@ export interface ExportParams {
   // Force-skip the DCS commit even if a service token is configured. Lets
   // us test the rendering pipeline against R2 without pushing anything live.
   dryDcs?: boolean;
-  // Run the post-export validate-and-merge orchestrator (dispatches a Gitea
-  // Actions workflow that auto-merges the live-snapshot PR on DCS). The
+  // Run the post-export validate-and-merge orchestrator (postExport.ts). It
+  // is dormant: VALIDATORS is empty, so nothing is dispatched. Exports go to
+  // per-book `-be-` branches, not the live-snapshot PR it was written for. The
   // 05:30 UTC cron sets this true; manual /api/exports/run leaves it false
   // so a single-book test export doesn't accidentally trigger a real merge.
   validateAndMerge?: boolean;

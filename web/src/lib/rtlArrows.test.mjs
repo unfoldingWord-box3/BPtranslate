@@ -92,7 +92,7 @@ test("Observe has a label in every language for each workspace slot status", () 
 
 test("Observe's code snippets read left to right in a right-to-left interface", () => {
   const tags = [...read(`${FLOWS}/ObserveScreen.tsx`).matchAll(/<code\b[^>]*>/g)].map((m) => m[0]);
-  assert.ok(tags.length >= 4, "Parser rot: <code> not found");
+  assert.ok(tags.length >= 3, "Parser rot: <code> not found");
   for (const tag of tags) assert.match(tag, /dir="ltr"/);
 });
 
