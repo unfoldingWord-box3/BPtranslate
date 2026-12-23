@@ -7,14 +7,21 @@
 > `bptranslate`/`bptranslate_dev`/`bptranslate_mltest_dev`, R2
 > `bible-editor-blobs*` → `bptranslate-blobs*`, Workflow
 > `bible-editor-export*` → `bptranslate-export*`. The account is unchanged
-> (unfoldingWord, `5a3ffd86280d3ed086be76d955829242`). The old resources are
-> deliberately left untouched and still hold the live data — the human steps
-> that finish the move (new DCS OAuth app, secrets, data export/import,
-> cutover) live in [`cloudflare-migration-2026-09.md`](cloudflare-migration-2026-09.md).
+> (unfoldingWord, `5a3ffd86280d3ed086be76d955829242`). The migration steps
+> are in [`cloudflare-migration-2026-09.md`](cloudflare-migration-2026-09.md).
+>
+> **The live app is the dev Worker `bptranslate-dev`, and `bptranslate_dev`
+> holds its live data (status 2026-12-23).** Don't repeat the data export and
+> import into it. The production Worker is parked and has never been deployed.
+> The production commands on this page (`npm run deploy`, and anything with
+> `--env production` or the database name `bptranslate`) are for setting up that
+> tier later, not for updating the live app. To deploy the live app, see
+> *Deploy* in [`CLAUDE.md`](../CLAUDE.md).
 
 Tactical 7-month tool. One Worker serves both `/api/*` and the SPA from the
 same origin; the SPA bundle ships as static assets bound into the Worker. A
-single `npm run deploy` from the repo root publishes everything.
+single `npm run deploy` from the repo root publishes everything to the
+production tier (parked, see above).
 
 This is a runbook, not a tutorial. It assumes you have:
 
@@ -79,8 +86,8 @@ their ids are already in `wrangler.toml`: `bptranslate`
 (`247c4a41-eaf4-4d49-bce2-68f4d1bbe00e`), `bptranslate_dev`
 (`c4ae5e6d-6fb4-4ffc-a82a-008e793c691c`) and `bptranslate_mltest_dev`
 (`5c09dc0f-7bb4-4177-a167-3ffe17944866`), as are the R2 buckets
-`bptranslate-blobs` and `bptranslate-blobs-dev`. All are **empty** until the
-data move in [`cloudflare-migration-2026-09.md`](cloudflare-migration-2026-09.md).
+`bptranslate-blobs` and `bptranslate-blobs-dev`. All were **empty** when they
+were created; `bptranslate_dev` now holds the live app's data.
 
 Replace the `database_id` value (in both the top-level `[[d1_databases]]`
 block and the `[[env.production.d1_databases]]` block) with the printed id.

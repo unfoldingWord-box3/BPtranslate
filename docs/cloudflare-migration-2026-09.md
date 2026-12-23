@@ -2,6 +2,14 @@
 
 Issue: [#444](https://github.com/unfoldingWord-box3/BPtranslate/issues/444).
 
+> **Status 2026-12-23: do not run these steps again on the dev tier.**
+> `bptranslate-dev` is the live app and `bptranslate_dev` holds its live data
+> (#940, #952). Everything below was written in September 2026, before the move,
+> so where it calls the new resources empty, that no longer describes the dev
+> tier. Importing the old dev database now could damage live work. Nobody has
+> checked whether every row of the old dev database was copied. The production
+> tier is still parked (step 8a).
+
 ## Why
 
 Every Cloudflare resource this app used was byte-identical to upstream

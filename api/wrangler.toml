@@ -4,9 +4,9 @@
 # unfoldingWord account (5a3ffd86280d3ed086be76d955829242), so a deploy from
 # either repo landed on the same worker. Everything below now carries the
 # `bptranslate` prefix (the DNS-safe form of BPtranslate); same account.
-# The old bible-editor-* resources are deliberately left untouched and still
-# hold the live data until the cutover runbook in
-# docs/cloudflare-migration-2026-09.md is worked through.
+# The live app is `bptranslate-dev` and its data is in `bptranslate_dev`. The old
+# bible-editor-* resources are deliberately left untouched (see
+# docs/cloudflare-migration-2026-09.md, steps 8a and 8b).
 #
 # Dev-suffixed on purpose: the production worker is `bptranslate` (set in
 # [env.production] below). With a distinct top-level name, a plain
