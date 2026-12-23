@@ -392,11 +392,14 @@ app.notFound((c) => {
 // workspace-resolved) env. Split out of the exported `scheduled()` so that
 // handler can loop it once per workspace — see the loop below for why.
 async function runScheduledTick(controller: ScheduledController, env: Env, _ctx: ExecutionContext) {
-    // Two crons share this handler — wrangler.toml has the full list. The
-    // 05:30 one kicks the nightly DCS-export Workflow; the 5-min one polls
-    // every non-terminal pipeline_job so the auto-apply step lands even
-    // when no translator has a tab open. Branching on controller.cron
-    // keeps the work cheaply separated.
+    // One branch per cron constant defined above; wrangler.toml decides which
+    // of them each env runs.
+    //   EXPORT_CRON   (production only) starts the nightly DCS-export Workflow.
+    //   POLL_CRON     (both envs) polls every non-terminal pipeline_job, so the
+    //                 auto-apply step lands even when no translator has a tab
+    //                 open, and runs the backstops and cleanups in its branch.
+    //   CONTEXT_CRON  (default env only) requests the daily context-pack export.
+    //   REIMPORT_CRON (registered in no env) would re-import DCS content to D1.
     if (controller.cron === EXPORT_CRON) {
       // Finalize trashed notes before exporting. Trash (trashed_at) is a
       // visible, restorable safety net; the nightly tick promotes it to a
@@ -454,10 +457,11 @@ async function runScheduledTick(controller: ScheduledController, env: Env, _ctx:
       } catch (e) {
         console.error("nightly pipeline_jobs cleanup failed", e instanceof Error ? e.message : String(e));
       }
-      // Scheduled run opts into validate-and-merge — the whole point of the
-      // 05:30 UTC tick is to land the snapshot on DCS and let the validator
-      // merge it. Manual /api/exports/run leaves validateAndMerge unset so
-      // tests don't accidentally trigger the auto-merge.
+      // validateAndMerge has no effect today: it only allows runPostExport for
+      // resources listed in VALIDATORS (postExport.ts), and that list is empty.
+      // The export pushes branches and opens PRs; this app does not merge them.
+      // Manual /api/exports/run leaves the flag unset unless the caller sends
+      // it, so a test export would not start a merge if the list were refilled.
       //
       // Deterministic per-day-per-workspace instance id: a double-fire of the
       // cron (or a retried scheduled event) rejects on the duplicate id
