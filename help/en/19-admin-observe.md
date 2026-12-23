@@ -35,9 +35,14 @@ screenshots:
 The list shows up to 50 searches from the last 90 days. Only the searched words, the guide language and the time are kept, never who searched. Older searches are deleted automatically every night. Questions typed in **Ask AI** are never in this list.
 
 ## Cron schedule
-**Cron schedule** lists the automatic jobs, such as the nightly export and the AI job check. You cannot start or stop them here. They are shown for information, from the server configuration.
+**Cron schedule** lists the jobs the server starts on its own. You cannot start or change them here. The times come from the server configuration, so the list does not show whether a job ran. Times are in UTC (world standard time).
 
-If automatic nightly exports are not enabled on this deployment, the page says so. Then use **Run export now** to publish.
+- **Context export** runs once a day and updates the context pack the AI reads, including approved notes and questions as examples.
+- **Export** runs once a night and sends each book's files to their own branches on Door43. It also updates the context pack, so where it is on, the separate context export is not needed.
+- **Pipeline poll** runs every 5 minutes and moves AI jobs forward, even when nobody has the app open.
+- **Reimport** is not in use yet.
+
+A job marked **live** runs on this deployment. If automatic nightly exports are not enabled, the page says so. Then use **Run export now** to publish. The context export still runs every day.
 
 ## Spare workspace pool
 This panel is for a super-admin only. Other admins see a note that the data is not visible to them.

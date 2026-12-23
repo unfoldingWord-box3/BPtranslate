@@ -728,10 +728,22 @@ export default function ObserveScreen({ role, me, onNavigate }: ObserveScreenPro
             </Alert>
           )}
           <Stack divider={<Box sx={{ borderBlockEnd: 1, borderColor: "divider" }} />}>
+            {/* Registered only where the nightly export is not (CONTEXT_CRON, api/src/index.ts). */}
             <Stack direction="row" gap={1.5} alignItems="baseline" sx={{ py: 1 }}>
-              <Typography sx={{ fontFamily: "monospace", fontWeight: 700, minWidth: 74 }}><bdi dir="ltr">05:30 UTC</bdi></Typography>
+              <Typography sx={{ fontFamily: "monospace", fontWeight: 700, minWidth: "10ch" }}><bdi dir="ltr">04:15 UTC</bdi></Typography>
               <Typography variant="body2" component="div">
-                <strong>{t("moreTools.observe.cronExport")}</strong> — {t("moreTools.observe.cronExportDesc")} <code dir="ltr">live-snapshot</code>.{" "}
+                <strong>{t("moreTools.observe.cronContext")}</strong> — {t("moreTools.observe.cronContextDesc")}{" "}
+                {me?.nightlyExportsEnabled ? (
+                  <FlowStatusChip kind="warn" label={t("moreTools.observe.notEnabledChip")} />
+                ) : (
+                  <FlowStatusChip kind="approved" label={t("moreTools.observe.liveChip")} />
+                )}
+              </Typography>
+            </Stack>
+            <Stack direction="row" gap={1.5} alignItems="baseline" sx={{ py: 1 }}>
+              <Typography sx={{ fontFamily: "monospace", fontWeight: 700, minWidth: "10ch" }}><bdi dir="ltr">05:30 UTC</bdi></Typography>
+              <Typography variant="body2" component="div">
+                <strong>{t("moreTools.observe.cronExport")}</strong> — {t("moreTools.observe.cronExportDesc")}{" "}
                 {me?.nightlyExportsEnabled ? (
                   <FlowStatusChip kind="approved" label={t("moreTools.observe.liveChip")} />
                 ) : (
@@ -740,14 +752,14 @@ export default function ObserveScreen({ role, me, onNavigate }: ObserveScreenPro
               </Typography>
             </Stack>
             <Stack direction="row" gap={1.5} alignItems="baseline" sx={{ py: 1 }}>
-              <Typography sx={{ fontFamily: "monospace", fontWeight: 700, minWidth: 74 }}><bdi dir="ltr">*/5 min</bdi></Typography>
+              <Typography sx={{ fontFamily: "monospace", fontWeight: 700, minWidth: "10ch" }}><bdi dir="ltr">*/5 min</bdi></Typography>
               <Typography variant="body2" component="div">
                 <strong>{t("moreTools.observe.cronPoll")}</strong> — {t("moreTools.observe.cronPollDesc")}{" "}
                 <FlowStatusChip kind="approved" label={t("moreTools.observe.liveChip")} />
               </Typography>
             </Stack>
             <Stack direction="row" gap={1.5} alignItems="baseline" sx={{ py: 1 }}>
-              <Typography sx={{ fontFamily: "monospace", fontWeight: 700, minWidth: 74 }}><bdi dir="ltr">08:00 UTC</bdi></Typography>
+              <Typography sx={{ fontFamily: "monospace", fontWeight: 700, minWidth: "10ch" }}><bdi dir="ltr">08:00 UTC</bdi></Typography>
               <Typography variant="body2" component="div">
                 <strong>{t("moreTools.observe.cronReimport")}</strong> — {t("moreTools.observe.cronReimportDesc")}{" "}
                 <FlowStatusChip kind="warn" label={t("moreTools.observe.dormantChip")} />
