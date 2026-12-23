@@ -37,7 +37,7 @@ const rows = new Map(
 
 // Which status the row shows with nightly exports on (production) and off (the live dev Worker).
 function rowStatus(row) {
-  const either = row.match(/nightlyExportsEnabled \? \(([\s\S]*?)\) : \(([\s\S]*?)\)\}\s*<\/Typography>/);
+  const either = row.match(/\{me\?\.nightlyExportsEnabled \? \(([\s\S]*?)\) : \(([\s\S]*?)\)\}\s*<\/Typography>/);
   const live = (s) => s.includes("observe.liveChip");
   return either ? { on: live(either[1]), off: live(either[2]) } : { on: live(row), off: live(row) };
 }

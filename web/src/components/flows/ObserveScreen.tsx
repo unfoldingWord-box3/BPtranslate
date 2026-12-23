@@ -12,7 +12,7 @@
 //   - Context pack status   -> GET  /api/translation-memory/export-status
 //     (api.getContextExportStatus)
 //   - Cron schedule         -> static, from api/wrangler.toml's
-//     [env.production.triggers] crons list — labeled as configuration, not
+//     [triggers] and [env.production.triggers] crons — labeled as configuration, not
 //     live data (there's no "list registered crons" endpoint)
 //   - Help searches that found nothing -> GET /api/help/search-misses
 //     (api.getHelpSearchMisses; searched words only, never who searched)
