@@ -25,10 +25,11 @@
 // genuinely missing from the bot, 2 "could not get a trustworthy answer"
 // (network failure, bad response, a bot config shape we don't recognize). An
 // outage or a bot-side schema change must never read as "your models are
-// missing".
+// missing". A network error, 429 or 5xx is tried 3 times before it counts (#1006).
 
 import { PROVIDER_MODELS } from "./aiProvider.ts";
 import { findModelsMissingFromBot } from "./botModelParity.ts";
+import { fetchWithRetry } from "./fetchRetry.ts";
 
 const CONFIG_URL =
   "https://raw.githubusercontent.com/unfoldingWord/bp-assistant/main/model-provider-config.json";
@@ -42,7 +43,7 @@ function bail(message) {
 
 let res;
 try {
-  res = await fetch(CONFIG_URL, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  res = await fetchWithRetry(() => fetch(CONFIG_URL, { signal: AbortSignal.timeout(TIMEOUT_MS) }));
 } catch (err) {
   bail(`FETCH FAILED: ${CONFIG_URL} -> ${err?.message ?? err}`);
 }
