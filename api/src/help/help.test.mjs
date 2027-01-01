@@ -166,14 +166,14 @@ test("(c) claude cost math prices cache write and read tokens", () => {
   // 1234*1 + 20000*1.25 + 30000*0.10 + 321*5 = 1234 + 25000 + 3000 + 1605 = 30839
   assert.equal(costMicros("claude", u), 30_839);
   // other providers: every input token at the full input price
-  assert.equal(costMicros("gemini", { inputTokens: 1000, outputTokens: 100, cacheWriteTokens: 0, cacheReadTokens: 0 }), 750 + 375);
+  assert.equal(costMicros("gemini", { inputTokens: 1000, outputTokens: 100, cacheWriteTokens: 0, cacheReadTokens: 0 }), 1500 + 750);
   assert.equal(costMicros("openai", { inputTokens: 1000, outputTokens: 100, cacheWriteTokens: 0, cacheReadTokens: 0 }), 200 + 120);
   assert.equal(costMicros("xai", { inputTokens: 1000, outputTokens: 100, cacheWriteTokens: 0, cacheReadTokens: 0 }), 1250 + 250);
 });
 
 test("worst case uses cache-write rate for claude and covers max output", () => {
   assert.equal(worstCaseMicros("claude", 1000, 1024), Math.ceil((1000 * 125 + 1024 * 500) / 100));
-  assert.equal(worstCaseMicros("gemini", 1000, 2048), Math.ceil((1000 * 75 + 2048 * 375) / 100));
+  assert.equal(worstCaseMicros("gemini", 1000, 2048), Math.ceil((1000 * 150 + 2048 * 750) / 100));
   // One token per UTF-8 byte: Arabic letters are 2 bytes each, so the bound
   // never falls under a real token count.
   assert.equal(inputTokenBound(["abc"]), 3 + 20);
