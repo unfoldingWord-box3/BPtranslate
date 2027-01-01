@@ -18,8 +18,10 @@
 // except the Claude entries: those were checked against Anthropic's pricing
 // page (platform.claude.com/docs/en/about-claude/pricing) on 2026-10-05 and
 // deliberately differ from the bot catalog, which still had Haiku 4.5 at
-// $0.80/$4 and Sonnet 5 at $3/$15 (issue #548). Verify against the vendor
-// price page before relying on a report's estimatedCostUsd for billing.
+// $0.80/$4 and Sonnet 5 at $3/$15 (issue #548), and the Gemini entries, which
+// were checked against Google's pricing page (see the comments below). Verify
+// against the vendor price page before relying on a report's estimatedCostUsd
+// for billing.
 
 export type ModelPrice = { label: string; inputPer1M: number; outputPer1M: number };
 
