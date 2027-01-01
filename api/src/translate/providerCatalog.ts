@@ -67,7 +67,9 @@ export const PROVIDER_CATALOG: Record<CatalogProvider, ProviderConfig> = {
       opus: "gemini-3.1-pro-preview",
     },
     models: {
-      "gemini-3.1-pro-preview": { label: "Gemini 3.1 Pro (preview)", inputPer1M: 1.25, outputPer1M: 10.0 },
+      // Google's pricing page, checked 2027-01-01: rate for prompts up to 200k
+      // tokens ($4 / $18 above that).
+      "gemini-3.1-pro-preview": { label: "Gemini 3.1 Pro (preview)", inputPer1M: 2.0, outputPer1M: 12.0 },
       "gemini-3.6-flash": { label: "Gemini 3.6 Flash", inputPer1M: 1.5, outputPer1M: 7.5 },
       // Google's pricing page, checked 2027-01-01. 3.7 Flash is no longer listed
       // there; its model page says requests are routed to 3.8 Flash, so we assume
