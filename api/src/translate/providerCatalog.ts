@@ -18,8 +18,10 @@
 // except the Claude entries: those were checked against Anthropic's pricing
 // page (platform.claude.com/docs/en/about-claude/pricing) on 2026-10-05 and
 // deliberately differ from the bot catalog, which still had Haiku 4.5 at
-// $0.80/$4 and Sonnet 5 at $3/$15 (issue #548). Verify against the vendor
-// price page before relying on a report's estimatedCostUsd for billing.
+// $0.80/$4 and Sonnet 5 at $3/$15 (issue #548), and the Gemini entries, which
+// were checked against Google's pricing page (see the comments below). Verify
+// against the vendor price page before relying on a report's estimatedCostUsd
+// for billing.
 
 export type ModelPrice = { label: string; inputPer1M: number; outputPer1M: number };
 
@@ -67,12 +69,15 @@ export const PROVIDER_CATALOG: Record<CatalogProvider, ProviderConfig> = {
       opus: "gemini-3.1-pro-preview",
     },
     models: {
-      "gemini-3.1-pro-preview": { label: "Gemini 3.1 Pro (preview)", inputPer1M: 1.25, outputPer1M: 10.0 },
+      // Google's pricing page, checked 2027-01-01: rate for prompts up to 200k
+      // tokens ($4 / $18 above that).
+      "gemini-3.1-pro-preview": { label: "Gemini 3.1 Pro (preview)", inputPer1M: 2.0, outputPer1M: 12.0 },
       "gemini-3.6-flash": { label: "Gemini 3.6 Flash", inputPer1M: 1.5, outputPer1M: 7.5 },
-      // Promotional pricing through 2026-12-31 (Google's model page); both
-      // 3.7 and 3.8 Flash are $0.75 in / $3.75 out at every context length.
-      "gemini-3.7-flash": { label: "Gemini 3.7 Flash", inputPer1M: 0.75, outputPer1M: 3.75 },
-      "gemini-3.8-flash": { label: "Gemini 3.8 Flash", inputPer1M: 0.75, outputPer1M: 3.75 },
+      // Google's pricing page, checked 2027-01-01. 3.7 Flash is no longer listed
+      // there; its model page says requests are routed to 3.8 Flash, so we assume
+      // the 3.8 rate.
+      "gemini-3.7-flash": { label: "Gemini 3.7 Flash", inputPer1M: 1.5, outputPer1M: 7.5 },
+      "gemini-3.8-flash": { label: "Gemini 3.8 Flash", inputPer1M: 1.5, outputPer1M: 7.5 },
       // Google's pricing page (aistudio.google.com/docs/pricing), checked 2026-12-01.
       "gemini-4-hydrogen": { label: "Gemini 4 Hydrogen", inputPer1M: 1.5, outputPer1M: 7.5 },
     },

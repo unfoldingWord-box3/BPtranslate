@@ -73,6 +73,19 @@ test("estimateCost prices a call off the catalog", () => {
   assert.equal(estimateCost("openai", "gpt-5.6-luna", null), 0);
 });
 
+test("estimateCost prices Gemini 3.7 and 3.8 Flash at the 2027 rate (#954)", () => {
+  // $1.50 / $7.50 per 1M → 1M in + 1M out = 1.5 + 7.5
+  for (const model of ["gemini-3.7-flash", "gemini-3.8-flash"]) {
+    assert.equal(estimateCost("gemini", model, { inputTokens: 1_000_000, outputTokens: 0 }), 1.5, `${model} input`);
+    assert.equal(estimateCost("gemini", model, { inputTokens: 0, outputTokens: 1_000_000 }), 7.5, `${model} output`);
+  }
+});
+
+test("estimateCost prices Gemini 3.1 Pro at the up-to-200k-token rate (#1008)", () => {
+  assert.equal(estimateCost("gemini", "gemini-3.1-pro-preview", { inputTokens: 1_000_000, outputTokens: 0 }), 2);
+  assert.equal(estimateCost("gemini", "gemini-3.1-pro-preview", { inputTokens: 0, outputTokens: 1_000_000 }), 12);
+});
+
 test("estimateCost returns null for an unpriced model or unknown provider", () => {
   assert.equal(estimateCost("claude", "claude-sonnet-4-6", { inputTokens: 1, outputTokens: 1 }), null);
   assert.equal(estimateCost("nope", "x", { inputTokens: 1, outputTokens: 1 }), null);

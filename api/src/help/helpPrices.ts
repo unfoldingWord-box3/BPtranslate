@@ -31,7 +31,7 @@ const usd = (x: number) => Math.round(x * 100);
 
 const PRICES: Record<string, Price> = {
   claude: { input: usd(1), output: usd(5), cacheWrite: usd(1.25), cacheRead: usd(0.1) },
-  gemini: { input: usd(0.75), output: usd(3.75) },
+  gemini: { input: usd(1.5), output: usd(7.5) },
   openai: { input: usd(0.2), output: usd(1.2) },
   xai: { input: usd(1.25), output: usd(2.5) },
 };
